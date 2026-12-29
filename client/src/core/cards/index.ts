@@ -47,6 +47,7 @@ export type CardEffect =
 export interface Card {
   id: string;
   name: string;
+  art?: string | null;
   type: "base" | "skill";
   category: CardCategory;
   isUltimate?: boolean;
@@ -129,6 +130,7 @@ function isCard(value: unknown): value is Card {
     isRecord(value) &&
     typeof value.id === "string" &&
     typeof value.name === "string" &&
+    (value.art === undefined || value.art === null || typeof value.art === "string") &&
     (value.type === "base" || value.type === "skill") &&
     isCardCategory(value.category) &&
     (value.isUltimate === undefined || typeof value.isUltimate === "boolean") &&

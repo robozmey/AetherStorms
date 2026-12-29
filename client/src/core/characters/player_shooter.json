@@ -3,7 +3,7 @@
   "name": "Стрелок",
   "class": "shooter",
   "maxHp": 10,
-  "art": null,
+  "art": "/art/characters/player_shooter.jpeg",
   "deck": ["double_shot", "sniper_shot", "stunning_strike", "beat_the_fallen", "joint_strike", "angry_strike", "double_shot", "dummy", "sniper_shot", "magic_armor", "reposition", "dummy"],
   "base": ["melee_strike", "ranged_shot", "heal"]
 }

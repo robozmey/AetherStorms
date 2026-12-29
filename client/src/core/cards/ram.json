@@ -1,6 +1,7 @@
 {
   "id": "ram",
   "name": "Таран",
+  "art": "/art/cards/ram.jpg",
   "type": "skill",
   "category": "attack",
   "condition": { "position": { "row": "vanguard" } },
