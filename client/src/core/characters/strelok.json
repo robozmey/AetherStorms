@@ -1,5 +1,5 @@
 {
-  "id": "player_shooter",
+  "id": "strelok",
   "name": "Стрелок",
   "class": "shooter",
   "maxHp": 10,

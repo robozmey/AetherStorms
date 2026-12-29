@@ -26,6 +26,7 @@ export function CardFace({ cardId, className = "", children, onMouseEnter, onMou
     ? "Сбросьте, чтобы сыграть базовую карту"
     : card.effects.map((effect) => {
         if (effect.type === "damage") {
+        if (effect.target === "all") return `${effect.amount} урона всем бойцам`;
           const status = effect.status ? ` · оглушение на ${effect.status.duration} ход` : "";
           const requirement = effect.requiresStatus ? " по оглушённой цели" : "";
           return `${effect.amount} урона${status}${requirement}`;

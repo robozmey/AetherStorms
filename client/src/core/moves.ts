@@ -60,6 +60,12 @@ export function takeAction(
       }
       return;
     }
+    if (effect.target === "all") {
+      for (const target of Object.values(state.units)) {
+        if (target.hp > 0) loggedEffects.push(applyEffect(state, unit, target.id, effect));
+      }
+      return;
+    }
     const targetId = effect.target === "self"
       ? unit.id
       : action.targets.find((selection) => selection.slot === effect.target)?.unitId;

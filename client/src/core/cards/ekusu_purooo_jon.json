@@ -1,0 +1,15 @@
+{
+  "id": "ekusu_purooo_jon",
+  "name": "Ekusu-purooo-jon!",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 10,
+      "target": "all"
+    }
+  ]
+}

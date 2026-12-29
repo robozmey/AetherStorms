@@ -4,6 +4,7 @@ import doubleShot from "./double_shot.json";
 import dummy from "./dummy.json";
 import heal from "./heal.json";
 import healSkill from "./heal_skill.json";
+import ekusuPuroooJon from "./ekusu_purooo_jon.json";
 import jointStrike from "./joint_strike.json";
 import magicArmor from "./magic_armor.json";
 import massHeal from "./mass_heal.json";
@@ -34,8 +35,8 @@ export type CardEffect =
   | {
       type: "damage";
       amount: number;
-      damageType: "melee" | "ranged";
-      target: TargetSlot;
+      damageType?: "melee" | "ranged";
+      target: TargetSlot | "all";
       status?: { id: "stun"; duration: number };
       requiresStatus?: "stun";
     }
@@ -63,6 +64,7 @@ const cardData: unknown[] = [
   dummy,
   heal,
   healSkill,
+  ekusuPuroooJon,
   jointStrike,
   magicArmor,
   massHeal,
@@ -103,10 +105,17 @@ function isCardEffect(value: unknown): value is CardEffect {
   if (value.type === "heal" && value.target === "allies") {
     return typeof value.amount === "number" && value.amount > 0;
   }
-  if (!isTargetSlot(value.target) || typeof value.amount !== "number" || value.amount <= 0) {
-    return false;
-  }
   if (value.type === "damage") {
+    if (value.target === "all") {
+      return typeof value.amount === "number" &&
+        value.amount > 0 &&
+        value.damageType === undefined &&
+        value.status === undefined &&
+        value.requiresStatus === undefined;
+    }
+    if (!isTargetSlot(value.target) || typeof value.amount !== "number" || value.amount <= 0) {
+      return false;
+    }
     const validStatus = value.status === undefined ||
       (isRecord(value.status) &&
         value.status.id === "stun" &&
@@ -116,6 +125,9 @@ function isCardEffect(value: unknown): value is CardEffect {
     return validStatus &&
       (value.requiresStatus === undefined || value.requiresStatus === "stun") &&
       (value.damageType === "melee" || value.damageType === "ranged");
+  }
+  if (!isTargetSlot(value.target) || typeof value.amount !== "number" || value.amount <= 0) {
+    return false;
   }
   if (value.type === "heal" || value.type === "armor") return true;
   return false;

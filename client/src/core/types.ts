@@ -2,7 +2,7 @@ export type UnitId = string;
 export type CardId = string;
 export type Side = "team" | "enemy";
 export type UnitKind = "player" | "companion" | "enemy";
-export type UnitClass = "tank" | "warrior" | "healer" | "shooter";
+export type UnitClass = "tank" | "warrior" | "healer" | "shooter" | "rogue" | "support" | "mage";
 export type Row = "vanguard" | "rear";
 
 export interface Status {

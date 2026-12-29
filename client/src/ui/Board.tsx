@@ -15,6 +15,9 @@ const classNames = {
   warrior: "Воин",
   healer: "Целитель",
   shooter: "Стрелок",
+  rogue: "Плут",
+  support: "Поддержка",
+  mage: "Маг",
 };
 
 const classSymbols = {
@@ -22,6 +25,9 @@ const classSymbols = {
   warrior: "⛨",
   healer: "+",
   shooter: "⌖",
+  rogue: "♠",
+  support: "✚",
+  mage: "✧",
 };
 
 export function Board() {

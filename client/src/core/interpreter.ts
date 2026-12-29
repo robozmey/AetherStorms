@@ -33,7 +33,7 @@ export function getLegalTargets(
   source: Unit,
   effect: CardEffect,
 ): string[] {
-  if (effect.target === "self" || effect.target === "allies") return [];
+  if (effect.target === "self" || effect.target === "allies" || effect.target === "all") return [];
   return Object.values(state.units)
     .filter((target) => target.hp > 0)
     .filter((target) => {
@@ -66,6 +66,7 @@ export function getTargetSlots(effects: readonly CardEffect[]): TargetSlot[] {
     if (
       effect.target !== "self" &&
       effect.target !== "allies" &&
+      effect.target !== "all" &&
       !slots.includes(effect.target)
     ) {
       slots.push(effect.target);

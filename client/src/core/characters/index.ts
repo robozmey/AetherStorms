@@ -1,8 +1,11 @@
-import enemyShooter from "./enemy_shooter.json";
 import guardian from "./guardian.json";
+import isabelle from "./isabelle.json";
+import megumin from "./megumin.json";
 import medic from "./medic.json";
-import playerShooter from "./player_shooter.json";
 import raider from "./raider.json";
+import shooter from "./shooter.json";
+import strelok from "./strelok.json";
+import tank from "./tank.json";
 import { getCard } from "../cards";
 import type { CardId, UnitClass } from "../types";
 
@@ -16,8 +19,25 @@ export interface Character {
   base: CardId[];
 }
 
-const unitClasses: readonly UnitClass[] = ["tank", "warrior", "healer", "shooter"];
-const characterData: unknown[] = [enemyShooter, guardian, medic, playerShooter, raider];
+const unitClasses: readonly UnitClass[] = [
+  "tank",
+  "warrior",
+  "healer",
+  "shooter",
+  "rogue",
+  "support",
+  "mage",
+];
+const characterData: unknown[] = [
+  guardian,
+  isabelle,
+  megumin,
+  medic,
+  raider,
+  shooter,
+  strelok,
+  tank,
+];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

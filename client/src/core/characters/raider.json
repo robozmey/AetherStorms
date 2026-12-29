@@ -1,7 +1,7 @@
 {
   "id": "raider",
   "name": "Налётчик",
-  "class": "tank",
+  "class": "rogue",
   "maxHp": 20,
   "art": "/art/characters/raider.jpeg",
   "deck": ["ram", "stunning_strike", "beat_the_fallen", "angry_strike", "double_shot", "dummy", "ram", "double_shot", "dummy", "ram", "dummy", "dummy"],

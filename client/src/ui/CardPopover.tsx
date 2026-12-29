@@ -3,6 +3,7 @@ import type { CardEffect } from "../core/cards";
 
 function describeCardEffect(effect: CardEffect) {
     if (effect.type === "damage") {
+        if (effect.target === "all") return `${effect.amount} урона всем бойцам`;
         const status = effect.status ? ` · оглушение на ${effect.status.duration} ход` : "";
         const requirement = effect.requiresStatus ? " по оглушённой цели" : "";
         return `${effect.damageType === "melee" ? "Ближний удар" : "Дальний выстрел"}: ${effect.amount} урона${status}${requirement}`;

@@ -1,5 +1,5 @@
 {
-  "id": "enemy_shooter",
+  "id": "shooter",
   "name": "Стрелок",
   "class": "shooter",
   "maxHp": 12,
