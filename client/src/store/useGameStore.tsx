@@ -38,16 +38,38 @@ function activeUnit(state: GameState) {
 }
 
 async function runBots(set: (partial: Partial<GameStore>) => void, get: () => GameStore) {
-  for (let count = 0; count < get().state.order.length; count += 1) {
+  while (true) {
     const beforeDelay = get().state;
-    if (beforeDelay.phase !== "battle" || activeUnit(beforeDelay).kind === "player") return;
+    if (beforeDelay.phase !== "battle") return;
+    const waiting = activeUnit(beforeDelay);
+    if (waiting.statuses.some((status) => status.id === "stun")) {
+      passTurn(beforeDelay);
+      set({ state: { ...beforeDelay, units: { ...beforeDelay.units }, log: [...beforeDelay.log] } });
+      continue;
+    }
+    if (waiting.kind === "player") return;
+
     await new Promise<void>((resolve) => window.setTimeout(resolve, BOT_ACTION_DELAY_MS));
     const { state } = get();
-    if (state.phase !== "battle" || activeUnit(state).kind === "player") return;
+    if (state.phase !== "battle") return;
     const active = activeUnit(state);
+    if (active.statuses.some((status) => status.id === "stun")) {
+      passTurn(state);
+      set({ state: { ...state, units: { ...state.units }, log: [...state.log] } });
+      continue;
+    }
+    if (active.kind === "player") return;
+
     const action = chooseMove(state, active);
-    if (action) takeAction(state, active.id, action);
-    else passTurn(state);
+    if (action) {
+      const result = takeAction(state, active.id, action);
+      if (!result.ok) {
+        set({ message: `Ход бота не выполнен: ${result.error}` });
+        return;
+      }
+    } else {
+      passTurn(state);
+    }
     set({ state: { ...state, units: { ...state.units }, log: [...state.log] } });
   }
 }

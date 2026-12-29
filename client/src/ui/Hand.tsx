@@ -5,77 +5,122 @@ import { useGameStore } from "@/store/useGameStore";
 import { CardPopover } from "./CardPopover";
 import { CardFace } from "./CardFace";
 
+interface HandPileProps {
+  label: string;
+  count: number;
+  kind: "deck" | "discard";
+  topCardId?: string;
+}
+
+function HandPile({ label, count, kind, topCardId }: HandPileProps) {
+  return (
+    <aside className={`hand-pile ${kind}`} aria-label={`${label}: ${count} карт`}>
+      {kind === "deck" && count > 0 ? (
+        <div className="game-card hand-pile-card deck-pile-card" aria-hidden="true">
+          <div className="deck-pile-pattern"><span>AS</span></div>
+        </div>
+      ) : kind === "discard" && topCardId ? (
+        <CardFace cardId={topCardId} className="hand-pile-card">{null}</CardFace>
+      ) : (
+        <div
+          className={[
+            "game-card",
+            "hand-pile-card",
+            "category-utility",
+            "empty-pile",
+          ].join(" ")}
+          aria-hidden="true"
+        >
+          <div className="game-card-art">
+            <span>—</span>
+          </div>
+          <div className="game-card-info">
+            <h3>{label}</h3>
+            <p>{count > 0 ? "Карты в запасе" : "Пусто"}</p>
+          </div>
+          <div className="game-card-actions" />
+        </div>
+      )}
+      <span className="hand-pile-count">{label} · {count}</span>
+    </aside>
+  );
+}
+
 export function Hand() {
   const state = useGameStore((store) => store.state);
   const startSkill = useGameStore((store) => store.startSkill);
   const openBasePanel = useGameStore((store) => store.openBasePanel);
   const message = useGameStore((store) => store.message);
-  const active = state.units[state.order[state.activeIndex]];
-  const playerTurn = active.kind === "player";
-  const canAct = playerTurn && !active.statuses.some((status) => status.id === "stun");
   const [hoveredCard, setHoveredCard] = useState<{ unitId: string; index: number } | null>(null);
+  const active = state.units[state.order[state.activeIndex]];
+  const playerId = state.order.find((unitId) => state.units[unitId].kind === "player");
+  if (!playerId) throw new Error("Player unit is missing from game state");
+  const player = state.units[playerId];
+  const playerTurn = active.kind === "player";
+  const canAct = playerTurn && !player.statuses.some((status) => status.id === "stun");
 
   return (
     <section className="hand-section">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">
-            {playerTurn ? "ВАШИ КАРТЫ" : `РУКА АКТИВНОГО БОЙЦА · ${active.name.toUpperCase()}`}
-          </span>
-          <h2>{playerTurn ? "Рука" : `Рука · ${active.name}`} <span>{active.hand.length} / 4</span></h2>
+          <span className="eyebrow">ВАШИ КАРТЫ</span>
+          <h2>Рука <span>{player.hand.length} / 4</span></h2>
         </div>
         <p>
           {playerTurn
             ? "Разыграйте карту или сбросьте её ради базового действия."
-            : `Карты бойца ${active.name}; сейчас им управляет бот.`}
+            : "Ваши карты остаются видны, но ходом сейчас управляет другой боец."}
         </p>
       </div>
       {message && <div className="game-message" role="status">{message}</div>}
-      <div className="hand-cards">
-        {active.hand.map((cardId, index) => {
-          const card = getCard(cardId);
-          const result = canPlayCard(state, active, card);
-          const hasTargets = getTargetSlots(card.effects).every(
-            (slot) => getLegalTargetsForSlot(state, active, card.effects, slot).length > 0,
-          );
-          const playable = canAct && result.ok && hasTargets;
-          return (
-            <CardFace
-              className={`hand-card ${!playable ? "unplayable" : ""}`}
-              key={`${active.id}-${cardId}-${index}`}
-              cardId={cardId}
-              onMouseEnter={() => setHoveredCard({ unitId: active.id, index })}
-              onMouseLeave={() => setHoveredCard(null)}
-            >
-              <button
-                className="card-play"
-                disabled={!playable || card.type !== "skill"}
-                onClick={() => startSkill(cardId)}
+      <div className="hand-row">
+        <HandPile label="Сброс" count={player.discard.length} kind="discard" topCardId={player.discard.at(-1)} />
+        <div className="hand-cards">
+          {player.hand.map((cardId, index) => {
+            const card = getCard(cardId);
+            const result = canPlayCard(state, player, card);
+            const hasTargets = getTargetSlots(card.effects).every(
+              (slot) => getLegalTargetsForSlot(state, player, card.effects, slot).length > 0,
+            );
+            const playable = canAct && result.ok && hasTargets;
+            return (
+              <CardFace
+                className={`hand-card ${!playable ? "unplayable" : ""}`}
+                key={`${player.id}-${cardId}-${index}`}
+                cardId={cardId}
+                onMouseEnter={() => setHoveredCard({ unitId: player.id, index })}
+                onMouseLeave={() => setHoveredCard(null)}
               >
-                {card.type === "skill" ? "Сыграть" : "Базовая карта"}
-              </button>
-              <button
-                className="card-discard"
-                disabled={!canAct}
-                onClick={() => openBasePanel(cardId)}
-              >
-                Сбросить → база
-              </button>
-              {hoveredCard?.unitId === active.id && hoveredCard.index === index && (
-                <CardPopover
-                  cardId={cardId}
-                  playable={playable}
-                  reason={!result.ok ? result.reason : !hasTargets ? "нет доступных целей" : undefined}
-                />
-              )}
-            </CardFace>
-          );
-        })}
-        {active.hand.length === 0 && <p className="empty-hand">На руке нет карт.</p>}
+                <button
+                  className="card-play"
+                  disabled={!playable || card.type !== "skill"}
+                  onClick={() => startSkill(cardId)}
+                >
+                  {card.type === "skill" ? "Сыграть" : "Базовая карта"}
+                </button>
+                <button
+                  className="card-discard"
+                  disabled={!canAct}
+                  onClick={() => openBasePanel(cardId)}
+                >
+                  Сбросить → база
+                </button>
+                {hoveredCard?.unitId === player.id && hoveredCard.index === index && (
+                  <CardPopover
+                    cardId={cardId}
+                    playable={playable}
+                    reason={!result.ok ? result.reason : !hasTargets ? "нет доступных целей" : undefined}
+                  />
+                )}
+              </CardFace>
+            );
+          })}
+          {player.hand.length === 0 && <p className="empty-hand">На руке нет карт.</p>}
+        </div>
+        <HandPile label="Колода" count={player.deck.length} kind="deck" />
       </div>
       <div className="hand-footer">
         <span>Сыгранные карты попадут в сброс и вернутся после перемешивания колоды.</span>
-        <span>КОЛОДА {active.deck.length} <i /> СБРОС {active.discard.length}</span>
       </div>
     </section>
   );
