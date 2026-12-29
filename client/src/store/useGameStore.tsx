@@ -10,6 +10,8 @@ type PendingPlay =
   | { kind: "skill"; cardId: CardId }
   | { kind: "base"; cardId: CardId; discardCardId: CardId };
 
+const BOT_ACTION_DELAY_MS = 750;
+
 interface GameStore {
   state: GameState;
   pendingPlay: PendingPlay | null;
@@ -30,15 +32,18 @@ function activeUnit(state: GameState) {
   return state.units[state.order[state.activeIndex]];
 }
 
-function runBots(set: (partial: Partial<GameStore>) => void, get: () => GameStore) {
+async function runBots(set: (partial: Partial<GameStore>) => void, get: () => GameStore) {
   for (let count = 0; count < get().state.order.length; count += 1) {
+    const beforeDelay = get().state;
+    if (beforeDelay.phase !== "battle" || activeUnit(beforeDelay).kind === "player") return;
+    await new Promise<void>((resolve) => window.setTimeout(resolve, BOT_ACTION_DELAY_MS));
     const { state } = get();
     if (state.phase !== "battle" || activeUnit(state).kind === "player") return;
     const active = activeUnit(state);
     const action = chooseMove(state, active);
     if (action) takeAction(state, active.id, action);
     else passTurn(state);
-    set({ state: { ...state, units: { ...state.units } } });
+    set({ state: { ...state, units: { ...state.units }, log: [...state.log] } });
   }
 }
 
@@ -159,7 +164,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       basePanelDiscard: null,
       message: "",
     });
-    runBots(set, get);
+    void runBots(set, get);
     return result;
   },
 

@@ -5,7 +5,7 @@ import type { Action, GameState, TargetSelection, Unit } from "./types";
 export function chooseMove(state: GameState, unit: Unit): Action | null {
   for (const cardId of unit.hand) {
     const card = getCard(cardId);
-    if (card.type !== "skill" || !canPlayCard(state, unit, card).ok) continue;
+    if (card.type !== "skill" || card.effects.length === 0 || !canPlayCard(state, unit, card).ok) continue;
 
     const targets = chooseTargets(state, unit, card.effects);
     if (targets) return { kind: "skill", cardId, targets };

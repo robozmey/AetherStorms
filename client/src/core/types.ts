@@ -34,9 +34,26 @@ export interface GameState {
   order: UnitId[];
   activeIndex: number;
   units: Record<UnitId, Unit>;
+  log: CombatLogEntry[];
   rngSeed: number;
   timer: { deadline: number; activeUnit: UnitId } | null;
   winner: Side | null;
+}
+
+export interface CombatLogEntry {
+  turn: number;
+  actorId: UnitId;
+  cardId: CardId | null;
+  cardName: string;
+  kind: "skill" | "base" | "pass";
+  discardedCardId?: CardId;
+  effects: {
+    targetId: UnitId;
+    type: "damage" | "heal";
+    amount: number;
+    hpChange: number;
+    armorChange: number;
+  }[];
 }
 
 export interface TargetSelection {

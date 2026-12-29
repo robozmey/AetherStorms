@@ -51,6 +51,7 @@ export function createInitialGame(): GameState {
     order: units.map((unit) => unit.id),
     activeIndex: 0,
     units: Object.fromEntries(units.map((unit) => [unit.id, unit])),
+    log: [],
     rngSeed: 1,
     timer: null,
     winner: null,

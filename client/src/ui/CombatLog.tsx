@@ -1,0 +1,73 @@
+import { getCard } from "@/core/cards";
+import { useGameStore } from "@/store/useGameStore";
+import type { CombatLogEntry, Unit } from "@/core/types";
+
+function displayName(unitId: string, units: Record<string, Unit>) {
+  const unit = units[unitId];
+  if (!unit) return "Неизвестный боец";
+  if (unit.kind === "player") return `${unit.name} (вы)`;
+  return unit.side === "enemy" ? `${unit.name} (враг)` : unit.name;
+}
+
+function describeEntry(entry: CombatLogEntry, units: Record<string, Unit>) {
+  const actor = displayName(entry.actorId, units);
+  if (entry.kind === "pass") return `${actor} пропускает ход`;
+
+  const cardName = entry.cardId ? getCard(entry.cardId).name : entry.cardName;
+  if (entry.kind === "base" && entry.discardedCardId) {
+    return `${actor} сбрасывает «${getCard(entry.discardedCardId).name}» и играет «${cardName}»`;
+  }
+  return `${actor} играет «${cardName}»`;
+}
+
+function describeEffect(effect: CombatLogEntry["effects"][number], units: Record<string, Unit>) {
+  const targetName = displayName(effect.targetId, units);
+  if (effect.type === "heal") {
+    return effect.hpChange > 0
+      ? `${targetName}: +${effect.hpChange} HP`
+      : `${targetName}: здоровье уже полное`;
+  }
+  const changes = [
+    effect.armorChange > 0 ? `−${effect.armorChange} брони` : "",
+    effect.hpChange > 0 ? `−${effect.hpChange} HP` : "",
+  ].filter(Boolean);
+  return `${targetName}: ${changes.length > 0 ? changes.join(", ") : "урон не прошёл"}`;
+}
+
+export function CombatLog() {
+  const log = useGameStore((store) => store.state.log);
+  const units = useGameStore((store) => store.state.units);
+
+  return (
+    <aside className="combat-log" aria-label="Журнал боя">
+      <header className="log-header">
+        <div>
+          <span className="eyebrow">ХРОНИКА СРАЖЕНИЯ</span>
+          <h2>Журнал боя</h2>
+        </div>
+        <span className="log-count">{log.length}</span>
+      </header>
+      {log.length === 0 ? (
+        <p className="log-empty">Здесь появятся сыгранные карты и результаты действий.</p>
+      ) : (
+        <ol className="log-list" aria-live="polite">
+          {[...log].reverse().map((entry, index) => (
+            <li className={`log-entry ${index === 0 ? "latest" : ""}`} key={`${entry.turn}-${entry.actorId}-${index}`}>
+              <span className="log-turn">РАУНД {entry.turn}</span>
+              <strong>{describeEntry(entry, units)}</strong>
+              {entry.effects.length > 0 ? (
+                <ul>
+                  {entry.effects.map((effect, effectIndex) => (
+                    <li key={`${effect.targetId}-${effectIndex}`}>{describeEffect(effect, units)}</li>
+                  ))}
+                </ul>
+              ) : entry.kind !== "pass" ? (
+                <small>Целевых эффектов нет</small>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      )}
+    </aside>
+  );
+}

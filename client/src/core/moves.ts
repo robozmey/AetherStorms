@@ -1,5 +1,5 @@
 import { getCard } from "./cards";
-import type { Action, GameState, Result, TargetSelection, Unit } from "./types";
+import type { Action, CombatLogEntry, GameState, Result, TargetSelection, Unit } from "./types";
 import { canPlayCard, getLegalTargets } from "./interpreter";
 
 export function takeAction(
@@ -43,11 +43,21 @@ export function takeAction(
     unit.discard.push(action.discardCardId);
   }
 
+  const loggedEffects: CombatLogEntry["effects"] = [];
   card.effects.forEach((effect, effectIndex) => {
     const target = action.targets.find((selection) => selection.effectIndex === effectIndex);
-    if (target) applyEffect(state, target.unitId, effect);
+    if (target) loggedEffects.push(applyEffect(state, target.unitId, effect));
   });
 
+  state.log.push({
+    turn: state.turn,
+    actorId: unit.id,
+    cardId: card.id,
+    cardName: card.name,
+    kind: action.kind,
+    ...(action.kind === "base" ? { discardedCardId: action.discardCardId } : {}),
+    effects: loggedEffects,
+  });
   finishTurn(state, unitId);
   return { ok: true };
 }
@@ -76,16 +86,40 @@ function validateTargets(
   return null;
 }
 
-function applyEffect(state: GameState, targetId: string, effect: ReturnType<typeof getCard>["effects"][number]) {
+function applyEffect(
+  state: GameState,
+  targetId: string,
+  effect: ReturnType<typeof getCard>["effects"][number],
+): CombatLogEntry["effects"][number] {
   const target = state.units[targetId];
   if (effect.type === "damage") {
     const absorbed = Math.min(target.armor, effect.amount);
     target.armor -= absorbed;
-    target.hp = Math.max(0, target.hp - (effect.amount - absorbed));
+    const hpDamage = Math.min(target.hp, effect.amount - absorbed);
+    target.hp -= hpDamage;
+    checkBattleResult(state);
+    return {
+      targetId,
+      type: "damage",
+      amount: effect.amount,
+      hpChange: hpDamage,
+      armorChange: absorbed,
+    };
   } else if (effect.type === "heal") {
-    target.hp = Math.min(target.maxHp, target.hp + effect.amount);
+    const restored = Math.min(effect.amount, target.maxHp - target.hp);
+    target.hp += restored;
+    return {
+      targetId,
+      type: "heal",
+      amount: effect.amount,
+      hpChange: restored,
+      armorChange: 0,
+    };
   }
+  return { targetId, type: "heal", amount: 0, hpChange: 0, armorChange: 0 };
+}
 
+function checkBattleResult(state: GameState) {
   const teamAlive = Object.values(state.units).some((unit) => unit.side === "team" && unit.hp > 0);
   const enemiesAlive = Object.values(state.units).some((unit) => unit.side === "enemy" && unit.hp > 0);
   if (!teamAlive || !enemiesAlive) {
@@ -109,8 +143,18 @@ function finishTurn(state: GameState, currentId: string) {
 }
 
 export function passTurn(state: GameState) {
+  if (state.phase !== "battle") return;
   const activeId = state.order[state.activeIndex];
-  if (activeId) finishTurn(state, activeId);
+  if (!activeId) return;
+  state.log.push({
+    turn: state.turn,
+    actorId: activeId,
+    cardId: null,
+    cardName: "Пропуск хода",
+    kind: "pass",
+    effects: [],
+  });
+  finishTurn(state, activeId);
 }
 
 export function drawCard(unit: Unit) {

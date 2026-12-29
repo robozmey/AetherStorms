@@ -5,6 +5,7 @@ import { BasePanel } from "@/ui/BasePanel";
 import { TargetPicker } from "@/ui/TargetPicker";
 import { Result } from "@/ui/Result";
 import { Header } from "@/ui/Header";
+import { CombatLog } from "@/ui/CombatLog";
 
 export default function App() {
   const winner = useGameStore((store) => store.state.winner);
@@ -26,7 +27,10 @@ export default function App() {
             <div className="objective"><span>ЦЕЛЬ</span><strong>Устранить всех врагов</strong></div>
           </section>
           <TargetPicker />
-          <Board />
+          <section className="combat-area">
+            <Board />
+            <CombatLog />
+          </section>
           <Hand />
         </main>
       )}
