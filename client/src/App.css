@@ -1,0 +1,116 @@
+#root { min-height: 100vh; }
+.app { min-height: 100vh; background: radial-gradient(ellipse at 50% 20%, #202822 0, var(--page) 55%); }
+.header { height: 76px; padding: 0 max(5vw, calc((100vw - 1200px) / 2)); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #29312c; background: #111512e8; }
+.brand { display: flex; gap: 12px; align-items: center; color: #eff2ec; text-decoration: none; font: 800 14px/1.1 "Manrope", sans-serif; letter-spacing: 1.5px; }
+.brand b { color: var(--green); }
+.brand small { display: block; margin-top: 5px; color: var(--muted); font: 11px "DM Sans", sans-serif; letter-spacing: .3px; }
+.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #718a58; border-radius: 12px 3px 12px 3px; color: var(--green); font: 800 22px "Manrope", sans-serif; }
+.turn-status { display: flex; align-items: center; gap: 10px; color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: 1.1px; }
+.turn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px #b7ee7680; }
+.turn-dot.enemy { background: var(--red); }
+.round-number { margin-left: 12px; padding-left: 18px; border-left: 1px solid var(--line); color: var(--muted); }
+.quiet-button { padding: 9px 13px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: #d7ddd6; cursor: pointer; font-size: 12px; }
+.quiet-button:hover { border-color: #687365; background: #ffffff08; }
+.game-layout { width: min(1120px, 92vw); margin: 0 auto; padding: 48px 0 55px; }
+.battle-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 26px; }
+.eyebrow { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.7px; }
+h1,h2,p { margin: 0; }
+.battle-heading h1 { margin-top: 9px; color: #eff2ec; font: 700 clamp(27px, 4vw, 39px)/1.15 "Manrope", sans-serif; letter-spacing: -1.2px; }
+.battle-heading p,.section-heading p { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.objective { display: flex; flex-direction: column; gap: 5px; padding: 11px 15px; border-left: 2px solid var(--green); background: #b7ee760b; }
+.objective span { color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; }
+.objective strong { color: #dfe7d9; font-size: 12px; }
+.battlefield { overflow: hidden; border: 1px solid #303a33; border-radius: 12px; background: linear-gradient(135deg,#1b211d,#171c19); box-shadow: 0 20px 70px #0003; }
+.battle-row { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: start; padding: 20px 23px; }
+.battle-row + .battle-row { border-top: 1px solid #303a33; }
+.battle-row h2 { padding-top: 8px; color: #9ba69c; font: 600 12px "Manrope",sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+.unit-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 12px; }
+.unit-card { position: relative; min-height: 148px; padding: 15px; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; border: 1px solid #354039; border-radius: 9px; background: #202722; color: #eef0ea; text-align: left; }
+.unit-card:disabled { opacity: 1; cursor: default; }
+.unit-card.valid-target { border-color: var(--green); cursor: crosshair; box-shadow: inset 0 0 0 1px #b7ee7633,0 0 18px #b7ee7610; }
+.unit-card.valid-target:hover { background: #283426; transform: translateY(-2px); }
+.unit-card.enemy { background: linear-gradient(145deg,#2b2523,#211e1c); border-color: #493633; }
+.unit-card.enemy.valid-target { border-color: #f0a08a; box-shadow: inset 0 0 0 1px #f0a08a33,0 0 18px #e8684414; }
+.unit-card.defeated { opacity: .38; filter: grayscale(1); }
+.unit-role,.unit-class { color: #9fa99e; font-size: 9px; letter-spacing: 1.1px; text-transform: uppercase; }
+.unit-card strong { font: 700 16px "Manrope",sans-serif; }
+.health-track { width: 100%; height: 4px; margin-top: 3px; overflow: hidden; border-radius: 8px; background: #434a44; }
+.health-track span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.enemy .health-track span { background: var(--red); }
+.unit-stats { width: 100%; display: flex; justify-content: space-between; color: #c5ccc3; font-size: 10px; }
+.target-hint { position: absolute; top: 12px; right: 12px; color: var(--green); font-size: 9px; text-transform: uppercase; letter-spacing: .8px; }
+.hand-section { margin-top: 32px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 14px; }
+.section-heading h2 { margin-top: 5px; color: #eef1eb; font: 700 20px "Manrope",sans-serif; }
+.section-heading h2 span { color: #89938b; font-size: 13px; }
+.section-heading p { max-width: 390px; margin: 0; text-align: right; }
+.hand-cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; }
+.hand-card { position: relative; min-height: 204px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; border: 1px solid #38433a; border-radius: 9px; background: linear-gradient(145deg,#202922,#191e1a); }
+.hand-card.skill { border-top: 2px solid #9dbd67; }
+.hand-card.unplayable { opacity: .68; }
+.card-kind { color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1.3px; }
+.hand-card strong { margin-top: 12px; color: #f0f2ec; font: 700 16px "Manrope",sans-serif; }
+.card-description { min-height: 34px; margin-top: 6px; color: #a7b0a7; font-size: 11px; }
+.card-play,.card-discard { width: 100%; margin-top: auto; padding: 8px 7px; border: 1px solid #526746; border-radius: 6px; background: #b7ee7614; color: #d4efad; cursor: pointer; font-size: 11px; font-weight: 600; }
+.card-play:disabled { border-color: #38413a; background: #ffffff05; color: #737d74; cursor: not-allowed; }
+.card-discard { margin-top: 6px; border-color: #3e4841; background: transparent; color: #b3bcb3; }
+.card-discard:hover:not(:disabled) { background: #ffffff0b; color: white; }
+.card-discard:disabled { color: #687169; cursor: not-allowed; }
+.hand-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 13px; color: #828d84; font-size: 10px; }
+.hand-footer span:last-child { white-space: nowrap; letter-spacing: 1px; }
+.hand-footer i { display: inline-block; width: 4px; height: 4px; margin: 0 5px 2px; border-radius: 50%; background: var(--green); }
+.game-message { margin: 0 0 12px; padding: 10px 13px; border: 1px solid #a3544f; border-radius: 6px; background: #6a2c281e; color: #f2a49d; font-size: 12px; }
+.target-banner { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 15px; border: 1px solid #687c4d; border-radius: 8px; background: #b7ee7610; }
+.target-icon { color: var(--green); font-size: 23px; }
+.target-banner strong,.target-banner small { display: block; }
+.target-banner strong { color: #e8f4dc; font-size: 13px; }
+.target-banner small { margin-top: 3px; color: #aab4a7; font-size: 11px; }
+.target-banner .quiet-button { margin-left: auto; }
+.modal-backdrop { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 18px; background: #090c0abf; backdrop-filter: blur(5px); }
+.choice-panel { position: relative; width: min(480px,100%); padding: 27px; border: 1px solid #3c493d; border-radius: 12px; background: #1a201b; box-shadow: 0 25px 100px #0008; }
+.choice-panel h2 { margin-top: 8px; color: #edf1e9; font: 700 21px "Manrope",sans-serif; }
+.choice-panel p { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.modal-close { position: absolute; top: 14px; right: 16px; border: 0; background: transparent; color: #aeb8ae; cursor: pointer; font-size: 25px; }
+.base-options { display: grid; gap: 8px; margin: 20px 0 14px; }
+.base-option { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border: 1px solid #39443b; border-radius: 7px; background: #222a23; color: #e5e9e0; cursor: pointer; text-align: left; }
+.base-option:hover:not(:disabled) { border-color: var(--green); }
+.base-option:disabled { opacity: .5; cursor: not-allowed; }
+.base-option strong { font-size: 13px; }
+.base-option span,.base-option small { color: #a3aea2; font-size: 11px; }
+.base-option small { color: #e19c91; }
+.result-panel { width: min(590px,90vw); margin: 15vh auto; padding: 58px 25px; border: 1px solid #354138; border-radius: 14px; background: #1a201b; text-align: center; }
+.result-panel h1 { margin: 12px 0; color: #eff3ea; font: 800 48px "Manrope",sans-serif; }
+.result-panel p { margin-bottom: 23px; color: var(--muted); font-size: 14px; }
+.primary-button { padding: 12px 18px; border: 0; border-radius: 7px; background: var(--green); color: #1a2115; cursor: pointer; font-weight: 700; }
+.empty-hand { grid-column: 1/-1; padding: 32px; border: 1px dashed #3b463c; border-radius: 8px; color: var(--muted); text-align: center; }
+.card-popover { position: absolute; z-index: 4; left: 12px; bottom: calc(100% + 9px); width: min(280px,80vw); padding: 14px; border: 1px solid #526049; border-radius: 8px; background: #161c17; box-shadow: 0 10px 35px #0008; color: #dfe5dc; font-size: 11px; }
+.popover-header { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.popover-name { font-weight: 700; }
+.popover-type,.popover-label { color: var(--green); font-size: 9px; text-transform: uppercase; letter-spacing: .7px; }
+.popover-section { margin-top: 9px; }
+.popover-label { display: block; margin-bottom: 3px; color: #98a28f; }
+.popover-section ul { margin: 4px 0 0; padding-left: 17px; }
+.popover-status { margin-top: 10px; color: #aab4a7; }
+.popover-status.ok { color: var(--green); }
+.popover-status.bad { color: var(--red); }
+@media (max-width: 760px) {
+  .header { height: 66px; padding: 0 4vw; }
+  .turn-status { gap: 7px; font-size: 9px; }
+  .round-number { margin-left: 3px; padding-left: 8px; }
+  .game-layout { width: 92vw; padding-top: 30px; }
+  .battle-heading { align-items: flex-start; flex-direction: column; gap: 15px; }
+  .objective { width: 100%; }
+  .battle-row { grid-template-columns: 1fr; gap: 10px; padding: 16px; }
+  .unit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .hand-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .section-heading p { text-align: left; }
+  .hand-footer { flex-direction: column; }
+}
+@media (max-width: 420px) {
+  .brand { gap: 7px; font-size: 11px; }
+  .brand-mark { width: 32px; height: 32px; }
+  .header > .quiet-button { padding: 7px 8px; font-size: 10px; }
+  .unit-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .unit-card { padding: 11px; }
+}

@@ -1,0 +1,20 @@
+:root {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #e7e9e4;
+  background: #101311;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --page: #101311;
+  --surface: #181d1a;
+  --surface-raised: #202722;
+  --line: #313a34;
+  --muted: #9da69e;
+  --green: #b7ee76;
+  --red: #ef817c;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 360px; min-height: 100vh; }
+button { font: inherit; }
+button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }

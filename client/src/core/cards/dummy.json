@@ -1,0 +1,8 @@
+{
+  "id": "dummy",
+  "name": "Пустышка",
+  "type": "skill",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": []
+}

@@ -1,0 +1,10 @@
+{
+  "id": "melee_strike",
+  "name": "Ближний удар",
+  "type": "base",
+  "condition": { "position": { "row": "vanguard" } },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "damage", "amount": 4, "damageType": "melee", "target": "chosen"  }
+  ]
+}

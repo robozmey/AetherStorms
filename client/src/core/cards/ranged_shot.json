@@ -1,0 +1,10 @@
+{
+  "id": "ranged_shot",
+  "name": "Выстрел",
+  "type": "base",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "damage", "amount": 3, "damageType": "ranged", "target": "chosen" }
+  ]
+}

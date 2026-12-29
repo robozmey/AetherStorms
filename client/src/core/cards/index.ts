@@ -1,0 +1,97 @@
+import doubleShot from "./double_shot.json";
+import dummy from "./dummy.json";
+import heal from "./heal.json";
+import meleeStrike from "./melee_strike.json";
+import rangedShot from "./ranged_shot.json";
+
+export type CardCondition =
+  | { none: true }
+  | { position: { row: "vanguard" | "rear" } };
+
+export type CardEffect =
+  | {
+      type: "damage";
+      amount: number;
+      damageType: "melee" | "ranged";
+      target: "chosen";
+    }
+  | { type: "heal"; amount: number; target: "chosen" };
+
+export interface Card {
+  id: string;
+  name: string;
+  type: "base" | "skill";
+  isUltimate?: boolean;
+  condition: CardCondition;
+  cost: { type: "none" };
+  effects: CardEffect[];
+}
+
+const cardData: unknown[] = [
+  doubleShot,
+  dummy,
+  heal,
+  meleeStrike,
+  rangedShot,
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isCardCondition(value: unknown): value is CardCondition {
+  if (!isRecord(value)) return false;
+  if (value.none === true) return true;
+
+  return (
+    isRecord(value.position) &&
+    (value.position.row === "vanguard" || value.position.row === "rear")
+  );
+}
+
+function isCardEffect(value: unknown): value is CardEffect {
+  if (!isRecord(value) || typeof value.amount !== "number" || value.target !== "chosen") {
+    return false;
+  }
+
+  if (value.type === "heal") return true;
+  return (
+    value.type === "damage" &&
+    (value.damageType === "melee" || value.damageType === "ranged")
+  );
+}
+
+function isCard(value: unknown): value is Card {
+  return (
+    isRecord(value) &&
+    typeof value.id === "string" &&
+    typeof value.name === "string" &&
+    (value.type === "base" || value.type === "skill") &&
+    (value.isUltimate === undefined || typeof value.isUltimate === "boolean") &&
+    isCardCondition(value.condition) &&
+    isRecord(value.cost) &&
+    value.cost.type === "none" &&
+    Array.isArray(value.effects) &&
+    value.effects.every(isCardEffect)
+  );
+}
+
+const cardsById = new Map<string, Card>();
+
+for (const data of cardData) {
+  if (!isCard(data)) {
+    throw new Error("Invalid card data");
+  }
+  if (cardsById.has(data.id)) {
+    throw new Error(`Duplicate card id: ${data.id}`);
+  }
+  cardsById.set(data.id, data);
+}
+
+export function getCard(cardId: string): Card {
+  const card = cardsById.get(cardId);
+  if (!card) {
+    throw new Error(`Unknown card id: ${cardId}`);
+  }
+  return card;
+}
