@@ -1,0 +1,9 @@
+{
+  "id": "medic",
+  "name": "Медик",
+  "class": "healer",
+  "maxHp": 15,
+  "art": null,
+  "deck": ["heal_skill", "dummy", "heal_skill", "dummy", "heal_skill", "dummy", "heal_skill", "dummy", "heal_skill", "dummy", "heal_skill", "dummy"],
+  "base": ["melee_strike", "ranged_shot", "heal"]
+}

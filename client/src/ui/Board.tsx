@@ -1,4 +1,5 @@
 import { getCard } from "@/core/cards";
+import { getCharacter } from "@/core/characters";
 import { getLegalTargets } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
 
@@ -14,6 +15,13 @@ const classNames = {
   warrior: "Воин",
   healer: "Целитель",
   shooter: "Стрелок",
+};
+
+const classSymbols = {
+  tank: "◈",
+  warrior: "⛨",
+  healer: "+",
+  shooter: "⌖",
 };
 
 export function Board() {
@@ -38,6 +46,7 @@ export function Board() {
             {Object.values(state.units)
               .filter((unit) => unit.side === lane.side && unit.row === lane.row)
               .map((unit) => {
+                const character = getCharacter(unit.characterId);
                 const isTarget = legalTargets.includes(unit.id);
                 const isActive = unit.id === activeId;
                 const isPlayer = unit.kind === "player";
@@ -67,6 +76,11 @@ export function Board() {
                     key={unit.id}
                     onClick={() => selectTarget(unit.id)}
                   >
+                    <span className="unit-art" aria-hidden="true">
+                      {character.art
+                        ? <img src={character.art} alt="" />
+                        : <span>{classSymbols[unit.class]}</span>}
+                    </span>
                     <span className="unit-role">
                       {isPlayer ? "ВАШ ПЕРСОНАЖ" : unit.side === "team" ? "СОЮЗНИК" : "ПРОТИВНИК"}
                     </span>

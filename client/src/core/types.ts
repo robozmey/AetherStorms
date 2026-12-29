@@ -12,6 +12,7 @@ export interface Status {
 
 export interface Unit {
   id: UnitId;
+  characterId: string;
   name: string;
   side: Side;
   kind: UnitKind;

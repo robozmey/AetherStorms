@@ -1,0 +1,9 @@
+{
+  "id": "raider",
+  "name": "Налётчик",
+  "class": "tank",
+  "maxHp": 20,
+  "art": null,
+  "deck": ["double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy"],
+  "base": ["melee_strike", "ranged_shot"]
+}

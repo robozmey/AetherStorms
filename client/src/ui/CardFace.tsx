@@ -34,14 +34,8 @@ export function CardFace({ cardId, className = "", children, onMouseEnter, onMou
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <header className="game-card-header">
-        <span className="game-card-category">
-          <span aria-hidden="true">{visual.icon}</span>
-          {visual.label}
-        </span>
-      </header>
-      <div className="game-card-art" aria-hidden="true">
-        <span>{visual.icon}</span>
+      <div className="game-card-art" role="img" aria-label={`Место для арта · ${visual.label}`}>
+        <span className="game-card-category-icon" aria-hidden="true">{visual.icon}</span>
       </div>
       <div className="game-card-info">
         <h3>{card.name}</h3>

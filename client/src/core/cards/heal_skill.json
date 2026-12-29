@@ -1,0 +1,11 @@
+{
+  "id": "heal_skill",
+  "name": "Лечение",
+  "type": "skill",
+  "category": "heal",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "heal", "amount": 3, "target": "chosen" }
+  ]
+}

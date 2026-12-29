@@ -1,0 +1,9 @@
+{
+  "id": "guardian",
+  "name": "Защитник",
+  "class": "warrior",
+  "maxHp": 20,
+  "art": null,
+  "deck": ["dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy"],
+  "base": ["melee_strike", "ranged_shot"]
+}

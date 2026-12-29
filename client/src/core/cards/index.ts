@@ -1,6 +1,7 @@
 import doubleShot from "./double_shot.json";
 import dummy from "./dummy.json";
 import heal from "./heal.json";
+import healSkill from "./heal_skill.json";
 import meleeStrike from "./melee_strike.json";
 import rangedShot from "./ranged_shot.json";
 
@@ -42,6 +43,7 @@ const cardData: unknown[] = [
   doubleShot,
   dummy,
   heal,
+  healSkill,
   meleeStrike,
   rangedShot,
 ];

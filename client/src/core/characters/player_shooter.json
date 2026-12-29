@@ -1,0 +1,9 @@
+{
+  "id": "player_shooter",
+  "name": "Стрелок",
+  "class": "shooter",
+  "maxHp": 10,
+  "art": null,
+  "deck": ["double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy"],
+  "base": ["melee_strike", "ranged_shot", "heal"]
+}

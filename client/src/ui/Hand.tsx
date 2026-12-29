@@ -12,16 +12,22 @@ export function Hand() {
   const message = useGameStore((store) => store.message);
   const active = state.units[state.order[state.activeIndex]];
   const playerTurn = active.kind === "player";
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+  const [hoveredCard, setHoveredCard] = useState<{ unitId: string; index: number } | null>(null);
 
   return (
     <section className="hand-section">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">ВАШИ КАРТЫ</span>
-          <h2>Рука <span>{active.hand.length} / 4</span></h2>
+          <span className="eyebrow">
+            {playerTurn ? "ВАШИ КАРТЫ" : `РУКА АКТИВНОГО БОЙЦА · ${active.name.toUpperCase()}`}
+          </span>
+          <h2>{playerTurn ? "Рука" : `Рука · ${active.name}`} <span>{active.hand.length} / 4</span></h2>
         </div>
-        <p>Разыграйте навык или сбросьте карту ради базового действия.</p>
+        <p>
+          {playerTurn
+            ? "Разыграйте карту или сбросьте её ради базового действия."
+            : `Карты бойца ${active.name}; сейчас им управляет бот.`}
+        </p>
       </div>
       {message && <div className="game-message" role="status">{message}</div>}
       <div className="hand-cards">
@@ -35,9 +41,9 @@ export function Hand() {
           return (
             <CardFace
               className={`hand-card ${!playable ? "unplayable" : ""}`}
-              key={`${cardId}-${index}`}
+              key={`${active.id}-${cardId}-${index}`}
               cardId={cardId}
-              onMouseEnter={() => setHoveredCard(cardId)}
+              onMouseEnter={() => setHoveredCard({ unitId: active.id, index })}
               onMouseLeave={() => setHoveredCard(null)}
             >
               <button
@@ -54,7 +60,7 @@ export function Hand() {
               >
                 Сбросить → база
               </button>
-              {hoveredCard === cardId && (
+              {hoveredCard?.unitId === active.id && hoveredCard.index === index && (
                 <CardPopover
                   cardId={cardId}
                   playable={playable}

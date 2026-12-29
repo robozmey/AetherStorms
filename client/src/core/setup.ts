@@ -1,49 +1,42 @@
 import type { GameState, Unit } from "./types";
+import { getCharacter } from "./characters";
 import { drawCard } from "./moves";
 
 function createUnit(
   id: string,
-  name: string,
+  characterId: string,
   side: Unit["side"],
   kind: Unit["kind"],
-  unitClass: Unit["class"],
-  hp: number,
   row: Unit["row"],
-  deck: string[],
-  base: string[],
 ): Unit {
+  const character = getCharacter(characterId);
   return {
     id,
-    name,
+    characterId: character.id,
+    name: character.name,
     side,
     kind,
-    class: unitClass,
-    hp,
-    maxHp: hp,
+    class: character.class,
+    hp: character.maxHp,
+    maxHp: character.maxHp,
     armor: 0,
     row,
     hand: [],
-    deck: [...deck].reverse(),
+    deck: [...character.deck].reverse(),
     discard: [],
     exile: [],
-    base,
+    base: [...character.base],
     statuses: [],
   };
 }
 
 export function createInitialGame(): GameState {
   const units: Unit[] = [
-    createUnit("player", "Стрелок", "team", "player", "shooter", 10, "rear",
-      ["double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy"],
-      ["melee_strike", "ranged_shot", "heal"]),
-    createUnit("companion", "Медик", "team", "companion", "healer", 15, "rear",
-      ["heal", "dummy", "heal", "dummy"], ["melee_strike", "ranged_shot", "heal"]),
-    createUnit("scout", "Защитник", "team", "companion", "warrior", 20, "vanguard",
-      ["dummy", "dummy", "dummy", "dummy"], ["melee_strike", "ranged_shot"]),
-    createUnit("enemy_brute", "Налётчик", "enemy", "enemy", "tank", 20, "vanguard",
-      ["double_shot", "dummy", "double_shot", "dummy"], ["melee_strike", "ranged_shot"]),
-    createUnit("enemy_shooter", "Стрелок", "enemy", "enemy", "shooter", 12, "rear",
-      ["double_shot", "dummy", "double_shot", "dummy"], ["melee_strike", "ranged_shot"]),
+    createUnit("player", "player_shooter", "team", "player", "rear"),
+    createUnit("companion", "medic", "team", "companion", "rear"),
+    createUnit("scout", "guardian", "team", "companion", "vanguard"),
+    createUnit("enemy_brute", "raider", "enemy", "enemy", "vanguard"),
+    createUnit("enemy_shooter", "enemy_shooter", "enemy", "enemy", "rear"),
   ];
   const state: GameState = {
     phase: "battle",
