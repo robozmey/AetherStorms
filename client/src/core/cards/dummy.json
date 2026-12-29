@@ -2,6 +2,7 @@
   "id": "dummy",
   "name": "Пустышка",
   "type": "skill",
+  "category": "dummy",
   "condition": { "none": true },
   "cost": { "type": "none" },
   "effects": []

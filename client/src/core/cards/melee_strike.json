@@ -2,6 +2,7 @@
   "id": "melee_strike",
   "name": "Ближний удар",
   "type": "base",
+  "category": "attack",
   "condition": { "position": { "row": "vanguard" } },
   "cost": { "type": "none" },
   "effects": [

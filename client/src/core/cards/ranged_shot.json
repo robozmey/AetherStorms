@@ -2,6 +2,7 @@
   "id": "ranged_shot",
   "name": "Выстрел",
   "type": "base",
+  "category": "attack",
   "condition": { "none": true },
   "cost": { "type": "none" },
   "effects": [

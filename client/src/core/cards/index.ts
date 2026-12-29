@@ -8,6 +8,16 @@ export type CardCondition =
   | { none: true }
   | { position: { row: "vanguard" | "rear" } };
 
+export const cardCategories = [
+  "attack",
+  "defense",
+  "heal",
+  "control",
+  "utility",
+  "dummy",
+] as const;
+export type CardCategory = (typeof cardCategories)[number];
+
 export type CardEffect =
   | {
       type: "damage";
@@ -21,6 +31,7 @@ export interface Card {
   id: string;
   name: string;
   type: "base" | "skill";
+  category: CardCategory;
   isUltimate?: boolean;
   condition: CardCondition;
   cost: { type: "none" };
@@ -49,6 +60,10 @@ function isCardCondition(value: unknown): value is CardCondition {
   );
 }
 
+function isCardCategory(value: unknown): value is CardCategory {
+  return cardCategories.some((category) => category === value);
+}
+
 function isCardEffect(value: unknown): value is CardEffect {
   if (!isRecord(value) || typeof value.amount !== "number" || value.target !== "chosen") {
     return false;
@@ -67,6 +82,7 @@ function isCard(value: unknown): value is Card {
     typeof value.id === "string" &&
     typeof value.name === "string" &&
     (value.type === "base" || value.type === "skill") &&
+    isCardCategory(value.category) &&
     (value.isUltimate === undefined || typeof value.isUltimate === "boolean") &&
     isCardCondition(value.condition) &&
     isRecord(value.cost) &&

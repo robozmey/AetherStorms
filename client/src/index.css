@@ -12,6 +12,15 @@
   --muted: #9da69e;
   --green: #b7ee76;
   --red: #ef817c;
+  --game-card-width: clamp(118px, 8vw, 156px);
+}
+
+@media (max-width: 760px) {
+  :root { --game-card-width: clamp(72px, 17vw, 124px); }
+}
+
+@media (max-height: 650px) {
+  :root { --game-card-width: 67px; }
 }
 
 * { box-sizing: border-box; }

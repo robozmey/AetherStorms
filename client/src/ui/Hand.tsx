@@ -3,6 +3,7 @@ import { getCard } from "@/core/cards";
 import { canPlayCard, getLegalTargets } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
 import { CardPopover } from "./CardPopover";
+import { CardFace } from "./CardFace";
 
 export function Hand() {
   const state = useGameStore((store) => store.state);
@@ -32,27 +33,19 @@ export function Hand() {
           );
           const playable = playerTurn && result.ok && hasTargets;
           return (
-            <article
-              className={`hand-card ${card.type} ${!playable ? "unplayable" : ""}`}
+            <CardFace
+              className={`hand-card ${!playable ? "unplayable" : ""}`}
               key={`${cardId}-${index}`}
+              cardId={cardId}
               onMouseEnter={() => setHoveredCard(cardId)}
               onMouseLeave={() => setHoveredCard(null)}
             >
-              <span className="card-kind">{card.type === "skill" ? "НАВЫК" : "БАЗА"}</span>
-              <strong>{card.name}</strong>
-              <span className="card-description">
-                {card.effects.length === 0
-                  ? "Пустышка · сбросьте, чтобы сыграть базовую карту"
-                  : card.effects.map((effect) => effect.type === "damage"
-                    ? `${effect.amount} урона`
-                    : `Лечение ${effect.amount}`).join(" · ")}
-              </span>
               <button
                 className="card-play"
                 disabled={!playable || card.type !== "skill"}
                 onClick={() => startSkill(cardId)}
               >
-                {card.type === "skill" ? "Сыграть навык" : "Базовая карта"}
+                {card.type === "skill" ? "Сыграть" : "Базовая карта"}
               </button>
               <button
                 className="card-discard"
@@ -68,7 +61,7 @@ export function Hand() {
                   reason={!result.ok ? result.reason : !hasTargets ? "нет доступных целей" : undefined}
                 />
               )}
-            </article>
+            </CardFace>
           );
         })}
         {active.hand.length === 0 && <p className="empty-hand">На руке нет карт.</p>}

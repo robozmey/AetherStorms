@@ -1,6 +1,7 @@
 import { getCard } from "@/core/cards";
 import { canPlayCard, getLegalTargets } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
+import { CardFace } from "./CardFace";
 
 export function BasePanel() {
   const state = useGameStore((store) => store.state);
@@ -25,19 +26,21 @@ export function BasePanel() {
               (effect) => effect.target !== "chosen" || getLegalTargets(state, active, effect).length > 0,
             );
             return (
-              <button
-                className="base-option"
-                disabled={!result.ok || !hasTargets}
+              <CardFace
+                className={`base-option-card ${!result.ok || !hasTargets ? "unplayable" : ""}`}
                 key={cardId}
-                onClick={() => chooseBase(cardId)}
+                cardId={cardId}
               >
-                <strong>{card.name}</strong>
-                <span>{card.effects.map((effect) => effect.type === "damage"
-                  ? `${effect.amount} урона`
-                  : `Лечение ${effect.amount}`).join(" · ") || "Без эффекта"}</span>
-                {!result.ok && <small>{result.reason}</small>}
-                {result.ok && !hasTargets && <small>Нет доступных целей</small>}
-              </button>
+                <button
+                  className="base-select"
+                  disabled={!result.ok || !hasTargets}
+                  onClick={() => chooseBase(cardId)}
+                >
+                  Выбрать действие
+                </button>
+                {!result.ok && <small className="card-disabled-note">{result.reason}</small>}
+                {result.ok && !hasTargets && <small className="card-disabled-note">Нет доступных целей</small>}
+              </CardFace>
             );
           })}
         </div>

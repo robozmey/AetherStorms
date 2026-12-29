@@ -2,6 +2,7 @@
   "id": "double_shot",
   "name": "Двойной выстрел",
   "type": "skill",
+  "category": "attack",
   "condition": { "position": { "row": "rear" } },
   "cost": { "type": "none" },
   "effects": [

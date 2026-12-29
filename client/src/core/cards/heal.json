@@ -2,6 +2,7 @@
   "id": "heal",
   "name": "Лечение",
   "type": "base",
+  "category": "heal",
   "condition": { "none": true },
   "cost": { "type": "none" },
   "effects": [
