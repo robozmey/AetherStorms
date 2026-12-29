@@ -50,10 +50,11 @@ export interface CombatLogEntry {
   discardedCardId?: CardId;
   effects: {
     targetId: UnitId;
-    type: "damage" | "heal";
+    type: "damage" | "heal" | "armor" | "reposition";
     amount: number;
     hpChange: number;
     armorChange: number;
+    movement?: { unitId: UnitId; from: Row; to: Row }[];
   }[];
 }
 

@@ -4,6 +4,6 @@
   "class": "shooter",
   "maxHp": 12,
   "art": null,
-  "deck": ["double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy"],
+  "deck": ["sniper_shot", "double_shot", "dummy", "sniper_shot", "double_shot", "dummy", "magic_armor", "sniper_shot", "double_shot", "dummy", "double_shot", "dummy"],
   "base": ["melee_strike", "ranged_shot"]
 }

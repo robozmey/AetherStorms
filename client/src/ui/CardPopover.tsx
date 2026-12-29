@@ -1,4 +1,19 @@
 import { getCard } from "../core/cards";
+import type { CardEffect } from "../core/cards";
+
+function describeCardEffect(effect: CardEffect) {
+    if (effect.type === "damage") {
+        return `${effect.damageType === "melee" ? "Ближний удар" : "Дальний выстрел"}: ${effect.amount} урона`;
+    }
+    if (effect.type === "ram") return `${effect.amount} урона, отбрасывает цель в тыл`;
+    if (effect.type === "heal") {
+        return effect.target === "allies"
+            ? `Лечение всей команды: ${effect.amount}`
+            : `Лечение: ${effect.amount} ед.`;
+    }
+    if (effect.type === "armor") return `Даёт цели ${effect.amount} брони`;
+    return "Меняет линию или меняется местами со спутником";
+}
 
 interface Props {
     cardId: string;
@@ -32,9 +47,7 @@ export function CardPopover({ cardId, playable, reason }: Props) {
             <div className="popover-label">Эффекты</div>
             <ul>
             {card.effects.map((e, i) => (
-                <li key={i}>{e.type === "damage"
-                    ? `${e.damageType === "melee" ? "Ближний удар" : "Дальний выстрел"}: ${e.amount} урона`
-                    : `Лечение: ${e.amount} ед.`}</li>
+                <li key={i}>{describeCardEffect(e)}</li>
             ))}
             </ul>
         </div>

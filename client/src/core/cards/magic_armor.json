@@ -1,0 +1,11 @@
+{
+  "id": "magic_armor",
+  "name": "Магическая броня",
+  "type": "skill",
+  "category": "defense",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "armor", "amount": 5, "target": "chosen" }
+  ]
+}

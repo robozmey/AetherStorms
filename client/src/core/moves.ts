@@ -45,8 +45,16 @@ export function takeAction(
 
   const loggedEffects: CombatLogEntry["effects"] = [];
   card.effects.forEach((effect, effectIndex) => {
+    if (effect.target === "allies") {
+      for (const target of Object.values(state.units)) {
+        if (target.side === unit.side && target.hp > 0) {
+          loggedEffects.push(applyEffect(state, unit, target.id, effect));
+        }
+      }
+      return;
+    }
     const target = action.targets.find((selection) => selection.effectIndex === effectIndex);
-    if (target) loggedEffects.push(applyEffect(state, target.unitId, effect));
+    if (target) loggedEffects.push(applyEffect(state, unit, target.unitId, effect));
   });
 
   state.log.push({
@@ -88,15 +96,51 @@ function validateTargets(
 
 function applyEffect(
   state: GameState,
+  source: Unit,
   targetId: string,
   effect: ReturnType<typeof getCard>["effects"][number],
 ): CombatLogEntry["effects"][number] {
   const target = state.units[targetId];
-  if (effect.type === "damage") {
+  if (effect.type === "reposition") {
+    const movements = targetId === source.id
+      ? [{
+          unitId: source.id,
+          from: source.row,
+          to: source.row === "vanguard" ? "rear" as const : "vanguard" as const,
+        }]
+      : [
+          { unitId: source.id, from: source.row, to: target.row },
+          { unitId: target.id, from: target.row, to: source.row },
+        ];
+    for (const movement of movements) state.units[movement.unitId].row = movement.to;
+    return {
+      targetId,
+      type: "reposition",
+      amount: 0,
+      hpChange: 0,
+      armorChange: 0,
+      movement: movements,
+    };
+  }
+  if (effect.type === "armor") {
+    target.armor += effect.amount;
+    return {
+      targetId,
+      type: "armor",
+      amount: effect.amount,
+      hpChange: 0,
+      armorChange: effect.amount,
+    };
+  }
+  if (effect.type === "damage" || effect.type === "ram") {
     const absorbed = Math.min(target.armor, effect.amount);
     target.armor -= absorbed;
     const hpDamage = Math.min(target.hp, effect.amount - absorbed);
     target.hp -= hpDamage;
+    const movement = effect.type === "ram" && target.row !== "rear"
+      ? [{ unitId: target.id, from: target.row, to: "rear" as const }]
+      : undefined;
+    if (movement) target.row = "rear";
     checkBattleResult(state);
     return {
       targetId,
@@ -104,8 +148,10 @@ function applyEffect(
       amount: effect.amount,
       hpChange: hpDamage,
       armorChange: absorbed,
+      ...(movement ? { movement } : {}),
     };
-  } else if (effect.type === "heal") {
+  }
+  if (effect.type === "heal") {
     const restored = Math.min(effect.amount, target.maxHp - target.hp);
     target.hp += restored;
     return {
@@ -116,7 +162,7 @@ function applyEffect(
       armorChange: 0,
     };
   }
-  return { targetId, type: "heal", amount: 0, hpChange: 0, armorChange: 0 };
+  throw new Error("Unsupported card effect");
 }
 
 function checkBattleResult(state: GameState) {

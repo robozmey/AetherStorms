@@ -4,6 +4,6 @@
   "class": "warrior",
   "maxHp": 20,
   "art": null,
-  "deck": ["dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy", "dummy"],
+  "deck": ["ram", "magic_armor", "reposition", "dummy", "ram", "magic_armor", "reposition", "dummy", "ram", "magic_armor", "dummy", "dummy"],
   "base": ["melee_strike", "ranged_shot"]
 }

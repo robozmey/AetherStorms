@@ -1,0 +1,11 @@
+{
+  "id": "mass_heal",
+  "name": "Масс хилл",
+  "type": "skill",
+  "category": "heal",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "heal", "amount": 2, "target": "allies" }
+  ]
+}

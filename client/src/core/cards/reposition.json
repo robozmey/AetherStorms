@@ -1,0 +1,11 @@
+{
+  "id": "reposition",
+  "name": "Перестроение",
+  "type": "skill",
+  "category": "utility",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "reposition", "target": "chosen" }
+  ]
+}

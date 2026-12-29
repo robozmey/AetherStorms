@@ -10,12 +10,21 @@ export function TargetPicker() {
 
   const card = getCard(pendingPlay.cardId);
   const effect = card.effects[selectingTargetFor];
+  const actionDescription = effect.type === "damage"
+    ? "нанести урон"
+    : effect.type === "ram"
+      ? "нанести урон и вытолкнуть в тыл"
+      : effect.type === "armor"
+        ? "дать броню"
+        : effect.type === "reposition"
+          ? "сменить линию или поменяться местами со спутником"
+          : "восстановить здоровье";
   return (
     <div className="target-banner" role="status">
       <span className="target-icon">◎</span>
       <span>
         <strong>Выберите цель</strong>
-        <small>{card.name} · {effect.type === "damage" ? "нанести урон" : "восстановить здоровье"}
+        <small>{card.name} · {actionDescription}
           {pendingTargets.length > 0 ? ` · цель ${pendingTargets.length + 1} из ${card.effects.filter((item) => item.target === "chosen").length}` : ""}
         </small>
       </span>

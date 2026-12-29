@@ -1,0 +1,11 @@
+{
+  "id": "sniper_shot",
+  "name": "Снайперский выстрел",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "position": { "row": "rear" } },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "damage", "amount": 5, "damageType": "ranged", "target": "chosen" }
+  ]
+}

@@ -2,8 +2,13 @@ import doubleShot from "./double_shot.json";
 import dummy from "./dummy.json";
 import heal from "./heal.json";
 import healSkill from "./heal_skill.json";
+import magicArmor from "./magic_armor.json";
+import massHeal from "./mass_heal.json";
 import meleeStrike from "./melee_strike.json";
+import ram from "./ram.json";
 import rangedShot from "./ranged_shot.json";
+import reposition from "./reposition.json";
+import sniperShot from "./sniper_shot.json";
 
 export type CardCondition =
   | { none: true }
@@ -26,7 +31,10 @@ export type CardEffect =
       damageType: "melee" | "ranged";
       target: "chosen";
     }
-  | { type: "heal"; amount: number; target: "chosen" };
+  | { type: "heal"; amount: number; target: "chosen" | "allies" }
+  | { type: "armor"; amount: number; target: "chosen" }
+  | { type: "reposition"; target: "chosen" }
+  | { type: "ram"; amount: number; target: "chosen" };
 
 export interface Card {
   id: string;
@@ -44,8 +52,13 @@ const cardData: unknown[] = [
   dummy,
   heal,
   healSkill,
+  magicArmor,
+  massHeal,
   meleeStrike,
+  ram,
   rangedShot,
+  reposition,
+  sniperShot,
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -67,15 +80,17 @@ function isCardCategory(value: unknown): value is CardCategory {
 }
 
 function isCardEffect(value: unknown): value is CardEffect {
-  if (!isRecord(value) || typeof value.amount !== "number" || value.target !== "chosen") {
+  if (!isRecord(value)) return false;
+  if (value.type === "reposition") return value.target === "chosen";
+  if (value.type === "heal" && value.target === "allies") {
+    return typeof value.amount === "number" && value.amount > 0;
+  }
+  if (value.target !== "chosen" || typeof value.amount !== "number" || value.amount <= 0) {
     return false;
   }
-
-  if (value.type === "heal") return true;
-  return (
-    value.type === "damage" &&
-    (value.damageType === "melee" || value.damageType === "ranged")
-  );
+  if (value.type === "heal" || value.type === "armor" || value.type === "ram") return true;
+  return value.type === "damage" &&
+    (value.damageType === "melee" || value.damageType === "ranged");
 }
 
 function isCard(value: unknown): value is Card {

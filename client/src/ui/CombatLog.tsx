@@ -22,6 +22,12 @@ function describeEntry(entry: CombatLogEntry, units: Record<string, Unit>) {
 
 function describeEffect(effect: CombatLogEntry["effects"][number], units: Record<string, Unit>) {
   const targetName = displayName(effect.targetId, units);
+  if (effect.type === "armor") return `${targetName}: +${effect.armorChange} брони`;
+  if (effect.type === "reposition") {
+    return effect.movement
+      ?.map(({ unitId, from, to }) => `${displayName(unitId, units)}: ${rowName(from)} → ${rowName(to)}`)
+      .join(" · ") ?? `${targetName}: перестроение`;
+  }
   if (effect.type === "heal") {
     return effect.hpChange > 0
       ? `${targetName}: +${effect.hpChange} HP`
@@ -30,8 +36,13 @@ function describeEffect(effect: CombatLogEntry["effects"][number], units: Record
   const changes = [
     effect.armorChange > 0 ? `−${effect.armorChange} брони` : "",
     effect.hpChange > 0 ? `−${effect.hpChange} HP` : "",
+    effect.movement?.length ? "вытолкнут в тыл" : "",
   ].filter(Boolean);
   return `${targetName}: ${changes.length > 0 ? changes.join(", ") : "урон не прошёл"}`;
+}
+
+function rowName(row: Unit["row"]) {
+  return row === "vanguard" ? "авангард" : "тыл";
 }
 
 export function CombatLog() {

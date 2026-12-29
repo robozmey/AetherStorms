@@ -4,6 +4,6 @@
   "class": "tank",
   "maxHp": 20,
   "art": null,
-  "deck": ["double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy", "double_shot", "dummy"],
+  "deck": ["ram", "double_shot", "dummy", "ram", "double_shot", "dummy", "ram", "double_shot", "dummy", "ram", "dummy", "dummy"],
   "base": ["melee_strike", "ranged_shot"]
 }

@@ -29,7 +29,13 @@ function chooseTargets(
 ): TargetSelection[] | null {
   const targets: TargetSelection[] = [];
   for (const [effectIndex, effect] of effects.entries()) {
-    if (effect.target !== "chosen") continue;
+    if (effect.target === "allies") {
+      const needsHealing = Object.values(state.units).some(
+        (ally) => ally.side === unit.side && ally.hp > 0 && ally.hp < ally.maxHp,
+      );
+      if (!needsHealing) return null;
+      continue;
+    }
     const legal = getLegalTargets(state, unit, effect);
     if (legal.length === 0) return null;
     const available = legal.filter((targetId) => !targets.some((target) => target.unitId === targetId));
@@ -39,6 +45,10 @@ function chooseTargets(
       const second = state.units[b];
       if (effect.type === "heal") {
         return first.hp / first.maxHp - second.hp / second.maxHp;
+      }
+      if (effect.type === "armor") return first.armor - second.armor;
+      if (effect.type === "reposition") {
+        return Number(a !== unit.id) - Number(b !== unit.id);
       }
       return first.hp + first.armor - (second.hp + second.armor);
     });
