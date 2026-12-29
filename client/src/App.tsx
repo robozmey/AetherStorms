@@ -6,25 +6,34 @@ import { TargetPicker } from "@/ui/TargetPicker";
 import { Result } from "@/ui/Result";
 import { Header } from "@/ui/Header";
 import { CombatLog } from "@/ui/CombatLog";
+import { LevelSelect } from "@/ui/LevelSelect";
+import { getLevel } from "@/core/levels";
 
 export default function App() {
-  const winner = useGameStore((store) => store.state.winner);
+  const screen = useGameStore((store) => store.screen);
+  const state = useGameStore((store) => store.state);
+  const winner = state.winner;
   const basePanelDiscard = useGameStore((store) => store.basePanelDiscard);
+  const level = getLevel(state.levelId);
 
   return (
     <div className="app">
       <Header />
-      {winner ? (
+      {screen === "level-select" ? (
+        <LevelSelect />
+      ) : winner ? (
         <Result winner={winner} />
       ) : (
         <main className="game-layout">
           <section className="battle-heading">
             <div>
-              <span className="eyebrow">ЗАДАНИЕ 01 · ПРИГРАНИЧЬЕ</span>
-              <h1>Зачистка заставы</h1>
-              <p>Победите противников, используя навыки и базовые действия отряда.</p>
+              <span className="eyebrow">
+                ЗАДАНИЕ {String(level.number).padStart(2, "0")} · {level.region.toUpperCase()}
+              </span>
+              <h1>{level.name}</h1>
+              <p>{level.description}</p>
             </div>
-            <div className="objective"><span>ЦЕЛЬ</span><strong>Устранить всех врагов</strong></div>
+            <div className="objective"><span>ЦЕЛЬ</span><strong>{level.objective}</strong></div>
           </section>
           <TargetPicker />
           <section className="combat-area">

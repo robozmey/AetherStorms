@@ -1,5 +1,6 @@
 import type { GameState, Unit } from "./types";
 import { getCharacter } from "./characters";
+import { getLevel } from "./levels";
 import { drawCard } from "./moves";
 
 function createUnit(
@@ -30,15 +31,19 @@ function createUnit(
   };
 }
 
-export function createInitialGame(): GameState {
-  const units: Unit[] = [
+export function createInitialGame(levelId: string): GameState {
+  const level = getLevel(levelId);
+  const team: Unit[] = [
     createUnit("player", "strelok", "team", "player", "rear"),
     createUnit("companion", "medic", "team", "companion", "rear"),
     createUnit("scout", "guardian", "team", "companion", "vanguard"),
-    createUnit("enemy_brute", "raider", "enemy", "enemy", "vanguard"),
-    createUnit("shooter", "shooter", "enemy", "enemy", "rear"),
   ];
+  const enemies = level.enemies.map(({ id, characterId, row }) =>
+    createUnit(id, characterId, "enemy", "enemy", row),
+  );
+  const units = [...team, ...enemies];
   const state: GameState = {
+    levelId: level.id,
     phase: "battle",
     turn: 1,
     order: units.map((unit) => unit.id),

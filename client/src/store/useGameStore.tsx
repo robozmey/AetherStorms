@@ -7,6 +7,7 @@ import {
   getTargetSlots,
 } from "../core/interpreter";
 import { passTurn, takeAction } from "../core/moves";
+import { levels } from "../core/levels";
 import { createInitialGame } from "../core/setup";
 import type { Action, CardId, GameState, Result, TargetSelection } from "../core/types";
 import type { TargetSlot } from "../core/cards";
@@ -16,8 +17,10 @@ type PendingPlay =
   | { kind: "base"; cardId: CardId; discardCardId: CardId };
 
 const BOT_ACTION_DELAY_MS = 750;
+let botGeneration = 0;
 
 interface GameStore {
+  screen: "level-select" | "battle";
   state: GameState;
   pendingPlay: PendingPlay | null;
   selectingTargetFor: TargetSlot | null;
@@ -30,16 +33,24 @@ interface GameStore {
   selectTarget: (unitId: string) => void;
   cancelSelection: () => void;
   dispatch: (action: Action) => Result;
-  reset: () => void;
+  startLevel: (levelId: string) => void;
+  restartLevel: () => void;
+  showLevelSelect: () => void;
 }
 
 function activeUnit(state: GameState) {
   return state.units[state.order[state.activeIndex]];
 }
 
-async function runBots(set: (partial: Partial<GameStore>) => void, get: () => GameStore) {
+async function runBots(
+  set: (partial: Partial<GameStore>) => void,
+  get: () => GameStore,
+  generation: number,
+) {
   while (true) {
-    const beforeDelay = get().state;
+    const current = get();
+    if (generation !== botGeneration || current.screen !== "battle") return;
+    const beforeDelay = current.state;
     if (beforeDelay.phase !== "battle") return;
     const waiting = activeUnit(beforeDelay);
     if (waiting.statuses.some((status) => status.id === "stun")) {
@@ -50,7 +61,9 @@ async function runBots(set: (partial: Partial<GameStore>) => void, get: () => Ga
     if (waiting.kind === "player") return;
 
     await new Promise<void>((resolve) => window.setTimeout(resolve, BOT_ACTION_DELAY_MS));
-    const { state } = get();
+    const afterDelay = get();
+    if (generation !== botGeneration || afterDelay.screen !== "battle") return;
+    const { state } = afterDelay;
     if (state.phase !== "battle") return;
     const active = activeUnit(state);
     if (active.statuses.some((status) => status.id === "stun")) {
@@ -117,7 +130,8 @@ function prepareTargets(
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
-  state: createInitialGame(),
+  screen: "level-select",
+  state: createInitialGame(levels[0].id),
   pendingPlay: null,
   selectingTargetFor: null,
   pendingTargets: [],
@@ -187,14 +201,43 @@ export const useGameStore = create<GameStore>((set, get) => ({
       basePanelDiscard: null,
       message: "",
     });
-    void runBots(set, get);
+    const generation = ++botGeneration;
+    void runBots(set, get, generation);
     return result;
   },
 
-  reset: () => {
-    const state = createInitialGame();
+  startLevel: (levelId) => {
+    const state = createInitialGame(levelId);
+    botGeneration += 1;
     set({
+      screen: "battle",
       state,
+      pendingPlay: null,
+      selectingTargetFor: null,
+      pendingTargets: [],
+      basePanelDiscard: null,
+      message: "",
+    });
+  },
+
+  restartLevel: () => {
+    const state = createInitialGame(get().state.levelId);
+    botGeneration += 1;
+    set({
+      screen: "battle",
+      state,
+      pendingPlay: null,
+      selectingTargetFor: null,
+      pendingTargets: [],
+      basePanelDiscard: null,
+      message: "",
+    });
+  },
+
+  showLevelSelect: () => {
+    botGeneration += 1;
+    set({
+      screen: "level-select",
       pendingPlay: null,
       selectingTargetFor: null,
       pendingTargets: [],

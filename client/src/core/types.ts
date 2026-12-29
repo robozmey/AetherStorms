@@ -30,6 +30,7 @@ export interface Unit {
 }
 
 export interface GameState {
+  levelId: string;
   phase: "battle" | "result";
   turn: number;
   order: UnitId[];
