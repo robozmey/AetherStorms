@@ -6,6 +6,6 @@
   "condition": { "position": { "row": "rear" } },
   "cost": { "type": "none" },
   "effects": [
-    { "type": "damage", "amount": 5, "damageType": "ranged", "target": "chosen" }
+    { "type": "damage", "amount": 5, "damageType": "ranged", "target": "chosen1" }
   ]
 }

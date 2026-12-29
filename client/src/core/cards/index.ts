@@ -1,7 +1,10 @@
+import angryStrike from "./angry_strike.json";
+import beatTheFallen from "./beat_the_fallen.json";
 import doubleShot from "./double_shot.json";
 import dummy from "./dummy.json";
 import heal from "./heal.json";
 import healSkill from "./heal_skill.json";
+import jointStrike from "./joint_strike.json";
 import magicArmor from "./magic_armor.json";
 import massHeal from "./mass_heal.json";
 import meleeStrike from "./melee_strike.json";
@@ -9,10 +12,12 @@ import ram from "./ram.json";
 import rangedShot from "./ranged_shot.json";
 import reposition from "./reposition.json";
 import sniperShot from "./sniper_shot.json";
+import stunningStrike from "./stunning_strike.json";
 
 export type CardCondition =
   | { none: true }
-  | { position: { row: "vanguard" | "rear" } };
+  | { position: { row: "vanguard" | "rear" } }
+  | { companionInSameRow: true };
 
 export const cardCategories = [
   "attack",
@@ -23,18 +28,21 @@ export const cardCategories = [
   "dummy",
 ] as const;
 export type CardCategory = (typeof cardCategories)[number];
+export type TargetSlot = "chosen1" | "chosen2";
 
 export type CardEffect =
   | {
       type: "damage";
       amount: number;
       damageType: "melee" | "ranged";
-      target: "chosen";
+      target: TargetSlot;
+      status?: { id: "stun"; duration: number };
+      requiresStatus?: "stun";
     }
-  | { type: "heal"; amount: number; target: "chosen" | "allies" }
-  | { type: "armor"; amount: number; target: "chosen" }
-  | { type: "reposition"; target: "chosen" }
-  | { type: "ram"; amount: number; target: "chosen" };
+  | { type: "move"; row: "vanguard" | "rear"; target: TargetSlot | "self" }
+  | { type: "heal"; amount: number; target: TargetSlot | "allies" }
+  | { type: "armor"; amount: number; target: TargetSlot }
+  | { type: "reposition"; target: TargetSlot };
 
 export interface Card {
   id: string;
@@ -48,10 +56,13 @@ export interface Card {
 }
 
 const cardData: unknown[] = [
+  angryStrike,
+  beatTheFallen,
   doubleShot,
   dummy,
   heal,
   healSkill,
+  jointStrike,
   magicArmor,
   massHeal,
   meleeStrike,
@@ -59,6 +70,7 @@ const cardData: unknown[] = [
   rangedShot,
   reposition,
   sniperShot,
+  stunningStrike,
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -69,6 +81,7 @@ function isCardCondition(value: unknown): value is CardCondition {
   if (!isRecord(value)) return false;
   if (value.none === true) return true;
 
+  if (value.companionInSameRow === true) return true;
   return (
     isRecord(value.position) &&
     (value.position.row === "vanguard" || value.position.row === "rear")
@@ -81,16 +94,34 @@ function isCardCategory(value: unknown): value is CardCategory {
 
 function isCardEffect(value: unknown): value is CardEffect {
   if (!isRecord(value)) return false;
-  if (value.type === "reposition") return value.target === "chosen";
+  if (value.type === "reposition") return isTargetSlot(value.target);
+  if (value.type === "move") {
+    return (value.target === "self" || isTargetSlot(value.target)) &&
+      (value.row === "vanguard" || value.row === "rear");
+  }
   if (value.type === "heal" && value.target === "allies") {
     return typeof value.amount === "number" && value.amount > 0;
   }
-  if (value.target !== "chosen" || typeof value.amount !== "number" || value.amount <= 0) {
+  if (!isTargetSlot(value.target) || typeof value.amount !== "number" || value.amount <= 0) {
     return false;
   }
-  if (value.type === "heal" || value.type === "armor" || value.type === "ram") return true;
-  return value.type === "damage" &&
-    (value.damageType === "melee" || value.damageType === "ranged");
+  if (value.type === "damage") {
+    const validStatus = value.status === undefined ||
+      (isRecord(value.status) &&
+        value.status.id === "stun" &&
+        typeof value.status.duration === "number" &&
+        Number.isInteger(value.status.duration) &&
+        value.status.duration > 0);
+    return validStatus &&
+      (value.requiresStatus === undefined || value.requiresStatus === "stun") &&
+      (value.damageType === "melee" || value.damageType === "ranged");
+  }
+  if (value.type === "heal" || value.type === "armor") return true;
+  return false;
+}
+
+function isTargetSlot(value: unknown): value is TargetSlot {
+  return value === "chosen1" || value === "chosen2";
 }
 
 function isCard(value: unknown): value is Card {

@@ -47,6 +47,7 @@ export interface CombatLogEntry {
   cardId: CardId | null;
   cardName: string;
   kind: "skill" | "base" | "pass";
+  reason?: "stun";
   discardedCardId?: CardId;
   effects: {
     targetId: UnitId;
@@ -54,12 +55,13 @@ export interface CombatLogEntry {
     amount: number;
     hpChange: number;
     armorChange: number;
+    statusApplied?: "stun";
     movement?: { unitId: UnitId; from: Row; to: Row }[];
   }[];
 }
 
 export interface TargetSelection {
-  effectIndex: number;
+  slot: "chosen1" | "chosen2";
   unitId: UnitId;
 }
 

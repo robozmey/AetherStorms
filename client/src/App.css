@@ -46,6 +46,8 @@ h1,h2,p { margin: 0; }
 .unit-card.enemy.valid-target { border-color: #f0a08a; box-shadow: inset 0 0 0 1px #f0a08a33,0 0 18px #e8684414; }
 .unit-card.valid-target.selected-target,.unit-card.enemy.valid-target.selected-target { border-color: #e6ca73; box-shadow: inset 0 0 0 1px #e6ca7344,0 0 16px #e6ca7320; }
 .unit-card.defeated { opacity: .38; filter: grayscale(1); }
+.unit-card.stunned-unit { border-color: #5b86b5; }
+.unit-status { color: #8ebdf0; font-weight: 800; }
 .unit-role,.unit-class { grid-column: 2; color: #9fa99e; font-size: 11px; letter-spacing: 1.1px; text-transform: uppercase; }
 .unit-role { grid-row: 1; }
 .unit-class { grid-row: 3; }

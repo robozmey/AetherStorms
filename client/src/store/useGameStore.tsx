@@ -1,10 +1,15 @@
 import { create } from "zustand";
 import { chooseMove } from "../core/ai";
 import { getCard } from "../core/cards";
-import { getLegalTargets, canPlayCard } from "../core/interpreter";
+import {
+  canPlayCard,
+  getLegalTargetsForSlot,
+  getTargetSlots,
+} from "../core/interpreter";
 import { passTurn, takeAction } from "../core/moves";
 import { createInitialGame } from "../core/setup";
 import type { Action, CardId, GameState, Result, TargetSelection } from "../core/types";
+import type { TargetSlot } from "../core/cards";
 
 type PendingPlay =
   | { kind: "skill"; cardId: CardId }
@@ -15,7 +20,7 @@ const BOT_ACTION_DELAY_MS = 750;
 interface GameStore {
   state: GameState;
   pendingPlay: PendingPlay | null;
-  selectingTargetFor: number | null;
+  selectingTargetFor: TargetSlot | null;
   pendingTargets: TargetSelection[];
   basePanelDiscard: CardId | null;
   message: string;
@@ -61,16 +66,13 @@ function prepareTargets(
     return;
   }
 
-  const firstEffectIndex = card.effects.findIndex((effect) => effect.target === "chosen");
-  if (
-    card.effects.some(
-      (effect) => effect.target === "chosen" && getLegalTargets(state, active, effect).length === 0,
-    )
-  ) {
+  const targetSlots = getTargetSlots(card.effects);
+  if (targetSlots.some((slot) => getLegalTargetsForSlot(state, active, card.effects, slot).length === 0)) {
     set({ message: "Для этой карты сейчас нет доступных целей" });
     return;
   }
-  if (firstEffectIndex < 0) {
+  const firstSlot = targetSlots[0];
+  if (!firstSlot) {
     const action: Action = pendingPlay.kind === "skill"
       ? { kind: "skill", cardId: pendingPlay.cardId, targets: [] }
       : {
@@ -85,7 +87,7 @@ function prepareTargets(
 
   set({
     pendingPlay,
-    selectingTargetFor: firstEffectIndex,
+    selectingTargetFor: firstSlot,
     pendingTargets: [],
     basePanelDiscard: null,
     message: "",
@@ -118,15 +120,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!pendingPlay || selectingTargetFor === null) return;
     const source = activeUnit(state);
     const card = getCard(pendingPlay.cardId);
-    const effect = card.effects[selectingTargetFor];
-    if (!getLegalTargets(state, source, effect).includes(unitId)) return;
+    if (!getLegalTargetsForSlot(state, source, card.effects, selectingTargetFor).includes(unitId)) return;
 
-    const selections = [...pendingTargets, { effectIndex: selectingTargetFor, unitId }];
-    const nextEffectIndex = card.effects.findIndex(
-      (candidate, index) => candidate.target === "chosen" && index > selectingTargetFor,
+    const selections = [...pendingTargets, { slot: selectingTargetFor, unitId }];
+    const nextSlot = getTargetSlots(card.effects).find(
+      (slot) => !selections.some((selection) => selection.slot === slot),
     );
-    if (nextEffectIndex >= 0) {
-      set({ pendingTargets: selections, selectingTargetFor: nextEffectIndex });
+    if (nextSlot) {
+      set({ pendingTargets: selections, selectingTargetFor: nextSlot });
       return;
     }
 

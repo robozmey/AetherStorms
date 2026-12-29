@@ -11,7 +11,11 @@ function displayName(unitId: string, units: Record<string, Unit>) {
 
 function describeEntry(entry: CombatLogEntry, units: Record<string, Unit>) {
   const actor = displayName(entry.actorId, units);
-  if (entry.kind === "pass") return `${actor} пропускает ход`;
+  if (entry.kind === "pass") {
+    return entry.reason === "stun"
+      ? `${actor} пропускает ход: оглушён`
+      : `${actor} пропускает ход`;
+  }
 
   const cardName = entry.cardId ? getCard(entry.cardId).name : entry.cardName;
   if (entry.kind === "base" && entry.discardedCardId) {
@@ -36,9 +40,15 @@ function describeEffect(effect: CombatLogEntry["effects"][number], units: Record
   const changes = [
     effect.armorChange > 0 ? `−${effect.armorChange} брони` : "",
     effect.hpChange > 0 ? `−${effect.hpChange} HP` : "",
-    effect.movement?.length ? "вытолкнут в тыл" : "",
+    effect.statusApplied === "stun" ? "оглушён на 1 ход" : "",
   ].filter(Boolean);
-  return `${targetName}: ${changes.length > 0 ? changes.join(", ") : "урон не прошёл"}`;
+  const movement = effect.movement?.map(({ unitId, from, to }) =>
+    unitId === effect.targetId && to === "rear"
+      ? "вытолкнут в тыл"
+      : `${displayName(unitId, units)}: ${rowName(from)} → ${rowName(to)}`,
+  ) ?? [];
+  const summary = changes.length > 0 ? changes.join(", ") : "урон не прошёл";
+  return `${targetName}: ${[summary, ...movement].join(" · ")}`;
 }
 
 function rowName(row: Unit["row"]) {

@@ -6,6 +6,6 @@
   "condition": { "none": true },
   "cost": { "type": "none" },
   "effects": [
-    { "type": "armor", "amount": 5, "target": "chosen" }
+    { "type": "armor", "amount": 5, "target": "chosen1" }
   ]
 }

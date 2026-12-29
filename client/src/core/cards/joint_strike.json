@@ -1,0 +1,16 @@
+{
+  "id": "joint_strike",
+  "name": "Совместный удар",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "companionInSameRow": true },
+  "cost": { "type": "none" },
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 7,
+      "damageType": "melee",
+      "target": "chosen1"
+    }
+  ]
+}

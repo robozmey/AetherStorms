@@ -1,0 +1,17 @@
+{
+  "id": "beat_the_fallen",
+  "name": "Бей лежачего",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    {
+      "type": "damage",
+      "amount": 6,
+      "damageType": "melee",
+      "target": "chosen1",
+      "requiresStatus": "stun"
+    }
+  ]
+}

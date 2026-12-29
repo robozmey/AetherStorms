@@ -6,6 +6,7 @@
   "condition": { "position": { "row": "vanguard" } },
   "cost": { "type": "none" },
   "effects": [
-    { "type": "ram", "amount": 2, "target": "chosen" }
+    { "type": "move", "target": "chosen1", "row": "rear" },
+    { "type": "damage", "amount": 2, "damageType": "melee", "target": "chosen1" }
   ]
 }

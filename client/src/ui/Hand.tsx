@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { getCard } from "@/core/cards";
-import { canPlayCard, getLegalTargets } from "@/core/interpreter";
+import { canPlayCard, getLegalTargetsForSlot, getTargetSlots } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
 import { CardPopover } from "./CardPopover";
 import { CardFace } from "./CardFace";
@@ -12,6 +12,7 @@ export function Hand() {
   const message = useGameStore((store) => store.message);
   const active = state.units[state.order[state.activeIndex]];
   const playerTurn = active.kind === "player";
+  const canAct = playerTurn && !active.statuses.some((status) => status.id === "stun");
   const [hoveredCard, setHoveredCard] = useState<{ unitId: string; index: number } | null>(null);
 
   return (
@@ -34,10 +35,10 @@ export function Hand() {
         {active.hand.map((cardId, index) => {
           const card = getCard(cardId);
           const result = canPlayCard(state, active, card);
-          const hasTargets = card.effects.every(
-            (effect) => effect.target !== "chosen" || getLegalTargets(state, active, effect).length > 0,
+          const hasTargets = getTargetSlots(card.effects).every(
+            (slot) => getLegalTargetsForSlot(state, active, card.effects, slot).length > 0,
           );
-          const playable = playerTurn && result.ok && hasTargets;
+          const playable = canAct && result.ok && hasTargets;
           return (
             <CardFace
               className={`hand-card ${!playable ? "unplayable" : ""}`}
@@ -55,7 +56,7 @@ export function Hand() {
               </button>
               <button
                 className="card-discard"
-                disabled={!playerTurn}
+                disabled={!canAct}
                 onClick={() => openBasePanel(cardId)}
               >
                 Сбросить → база

@@ -25,8 +25,16 @@ export function CardFace({ cardId, className = "", children, onMouseEnter, onMou
   const effectSummary = card.effects.length === 0
     ? "Сбросьте, чтобы сыграть базовую карту"
     : card.effects.map((effect) => {
-        if (effect.type === "damage") return `${effect.amount} урона`;
-        if (effect.type === "ram") return `${effect.amount} урона · отбрасывание в тыл`;
+        if (effect.type === "damage") {
+          const status = effect.status ? ` · оглушение на ${effect.status.duration} ход` : "";
+          const requirement = effect.requiresStatus ? " по оглушённой цели" : "";
+          return `${effect.amount} урона${status}${requirement}`;
+        }
+        if (effect.type === "move") {
+          return effect.target === "self"
+            ? `Переход в ${effect.row === "vanguard" ? "авангард" : "тыл"}`
+            : `Перемещение цели в ${effect.row === "vanguard" ? "авангард" : "тыл"}`;
+        }
         if (effect.type === "heal") {
           return effect.target === "allies"
             ? `Лечение ${effect.amount} всей команде`

@@ -1,6 +1,10 @@
 import { getCard } from "./cards";
 import type { Action, CombatLogEntry, GameState, Result, TargetSelection, Unit } from "./types";
-import { canPlayCard, getLegalTargets } from "./interpreter";
+import {
+  canPlayCard,
+  getLegalTargetsForSlot,
+  getTargetSlots,
+} from "./interpreter";
 
 export function takeAction(
   state: GameState,
@@ -13,6 +17,9 @@ export function takeAction(
 
   const unit = state.units[unitId];
   if (!unit || unit.hp <= 0) return { ok: false, error: "Боец не может действовать" };
+  if (unit.statuses.some((status) => status.id === "stun")) {
+    return { ok: false, error: "Боец оглушён и не может действовать" };
+  }
 
   const cardId = action.kind === "skill" ? action.cardId : action.baseCardId;
   const card = getCard(cardId);
@@ -44,7 +51,7 @@ export function takeAction(
   }
 
   const loggedEffects: CombatLogEntry["effects"] = [];
-  card.effects.forEach((effect, effectIndex) => {
+  card.effects.forEach((effect) => {
     if (effect.target === "allies") {
       for (const target of Object.values(state.units)) {
         if (target.side === unit.side && target.hp > 0) {
@@ -53,8 +60,10 @@ export function takeAction(
       }
       return;
     }
-    const target = action.targets.find((selection) => selection.effectIndex === effectIndex);
-    if (target) loggedEffects.push(applyEffect(state, unit, target.unitId, effect));
+    const targetId = effect.target === "self"
+      ? unit.id
+      : action.targets.find((selection) => selection.slot === effect.target)?.unitId;
+    if (targetId) loggedEffects.push(applyEffect(state, unit, targetId, effect));
   });
 
   state.log.push({
@@ -76,18 +85,16 @@ function validateTargets(
   card: ReturnType<typeof getCard>,
   targets: TargetSelection[],
 ): string | null {
-  const required = card.effects.flatMap((effect, effectIndex) =>
-    effect.target === "chosen" ? [effectIndex] : [],
-  );
+  const required = getTargetSlots(card.effects);
   if (targets.length !== required.length) return "Выберите цель для каждого эффекта";
 
-  const seen = new Set<number>();
+  const seen = new Set<string>();
   for (const selection of targets) {
-    if (!required.includes(selection.effectIndex) || seen.has(selection.effectIndex)) {
+    if (!required.includes(selection.slot) || seen.has(selection.slot)) {
       return "Некорректный выбор цели";
     }
-    seen.add(selection.effectIndex);
-    if (!getLegalTargets(state, unit, card.effects[selection.effectIndex]).includes(selection.unitId)) {
+    seen.add(selection.slot);
+    if (!getLegalTargetsForSlot(state, unit, card.effects, selection.slot).includes(selection.unitId)) {
       return "Эту цель нельзя выбрать";
     }
   }
@@ -101,6 +108,20 @@ function applyEffect(
   effect: ReturnType<typeof getCard>["effects"][number],
 ): CombatLogEntry["effects"][number] {
   const target = state.units[targetId];
+  if (effect.type === "move") {
+    const movement = target.row === effect.row
+      ? []
+      : [{ unitId: target.id, from: target.row, to: effect.row }];
+    target.row = effect.row;
+    return {
+      targetId,
+      type: "reposition",
+      amount: 0,
+      hpChange: 0,
+      armorChange: 0,
+      movement,
+    };
+  }
   if (effect.type === "reposition") {
     const movements = targetId === source.id
       ? [{
@@ -132,15 +153,18 @@ function applyEffect(
       armorChange: effect.amount,
     };
   }
-  if (effect.type === "damage" || effect.type === "ram") {
+  if (effect.type === "damage") {
     const absorbed = Math.min(target.armor, effect.amount);
     target.armor -= absorbed;
     const hpDamage = Math.min(target.hp, effect.amount - absorbed);
     target.hp -= hpDamage;
-    const movement = effect.type === "ram" && target.row !== "rear"
-      ? [{ unitId: target.id, from: target.row, to: "rear" as const }]
+    const statusApplied = effect.type === "damage" && effect.status && target.hp > 0
+      ? effect.status.id
       : undefined;
-    if (movement) target.row = "rear";
+    if (statusApplied && effect.type === "damage" && effect.status) {
+      target.statuses = target.statuses.filter((status) => status.id !== effect.status?.id);
+      target.statuses.push({ id: effect.status.id, duration: effect.status.duration });
+    }
     checkBattleResult(state);
     return {
       targetId,
@@ -148,7 +172,7 @@ function applyEffect(
       amount: effect.amount,
       hpChange: hpDamage,
       armorChange: absorbed,
-      ...(movement ? { movement } : {}),
+      ...(statusApplied ? { statusApplied } : {}),
     };
   }
   if (effect.type === "heal") {
@@ -178,28 +202,54 @@ function finishTurn(state: GameState, currentId: string) {
   if (state.phase === "result") return;
   let nextIndex = state.activeIndex;
   for (let checked = 0; checked < state.order.length; checked += 1) {
+    const previousIndex = nextIndex;
     nextIndex = (nextIndex + 1) % state.order.length;
+    if (nextIndex <= previousIndex) state.turn += 1;
+    state.activeIndex = nextIndex;
     const next = state.units[state.order[nextIndex]];
-    if (next?.hp > 0) break;
+    if (!next || next.hp <= 0) continue;
+    if (next.id !== currentId) drawCard(next);
+    if (next.statuses.some((status) => status.id === "stun")) {
+      state.log.push({
+        turn: state.turn,
+        actorId: next.id,
+        cardId: null,
+        cardName: "Пропуск хода",
+        kind: "pass",
+        reason: "stun",
+        effects: [],
+      });
+      consumeTurnStatuses(next);
+      continue;
+    }
+    return;
   }
-  if (nextIndex <= state.activeIndex) state.turn += 1;
-  state.activeIndex = nextIndex;
-  const next = state.units[state.order[nextIndex]];
-  if (next && next.id !== currentId) drawCard(next);
+}
+
+function consumeTurnStatuses(unit: Unit) {
+  unit.statuses = unit.statuses.flatMap((status) => {
+    if (status.duration === "untilEndOfBattle") return [status];
+    if (status.duration <= 1) return [];
+    return [{ ...status, duration: status.duration - 1 }];
+  });
 }
 
 export function passTurn(state: GameState) {
   if (state.phase !== "battle") return;
   const activeId = state.order[state.activeIndex];
   if (!activeId) return;
+  const active = state.units[activeId];
+  const stunned = active?.statuses.some((status) => status.id === "stun") ?? false;
   state.log.push({
     turn: state.turn,
     actorId: activeId,
     cardId: null,
     cardName: "Пропуск хода",
     kind: "pass",
+    ...(stunned ? { reason: "stun" as const } : {}),
     effects: [],
   });
+  if (stunned && active) consumeTurnStatuses(active);
   finishTurn(state, activeId);
 }
 

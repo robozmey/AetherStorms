@@ -3,9 +3,15 @@ import type { CardEffect } from "../core/cards";
 
 function describeCardEffect(effect: CardEffect) {
     if (effect.type === "damage") {
-        return `${effect.damageType === "melee" ? "Ближний удар" : "Дальний выстрел"}: ${effect.amount} урона`;
+        const status = effect.status ? ` · оглушение на ${effect.status.duration} ход` : "";
+        const requirement = effect.requiresStatus ? " по оглушённой цели" : "";
+        return `${effect.damageType === "melee" ? "Ближний удар" : "Дальний выстрел"}: ${effect.amount} урона${status}${requirement}`;
     }
-    if (effect.type === "ram") return `${effect.amount} урона, отбрасывает цель в тыл`;
+    if (effect.type === "move") {
+        return effect.target === "self"
+            ? `Переход в ${effect.row === "vanguard" ? "авангард" : "тыл"}`
+            : `Перемещение цели в ${effect.row === "vanguard" ? "авангард" : "тыл"}`;
+    }
     if (effect.type === "heal") {
         return effect.target === "allies"
             ? `Лечение всей команды: ${effect.amount}`
@@ -33,9 +39,13 @@ export function CardPopover({ cardId, playable, reason }: Props) {
 
         <div className="popover-section">
             <div className="popover-label">Условие</div>
-            <div>{"position" in card.condition
-                ? `Требуется линия: ${card.condition.position.row === "vanguard" ? "авангард" : "арьергард"}`
-                : "Без ограничений"}</div>
+            <div>
+                {"position" in card.condition
+                    ? `Требуется линия: ${card.condition.position.row === "vanguard" ? "авангард" : "арьергард"}`
+                    : "companionInSameRow" in card.condition
+                      ? "Нужен спутник в той же линии"
+                      : "Без ограничений"}
+            </div>
         </div>
 
         <div className="popover-section">

@@ -1,0 +1,12 @@
+{
+  "id": "angry_strike",
+  "name": "Разъяренный удар",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "move", "target": "self", "row": "vanguard" },
+    { "type": "damage", "amount": 4, "damageType": "melee", "target": "chosen1" }
+  ]
+}

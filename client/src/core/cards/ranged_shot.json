@@ -6,6 +6,6 @@
   "condition": { "none": true },
   "cost": { "type": "none" },
   "effects": [
-    { "type": "damage", "amount": 3, "damageType": "ranged", "target": "chosen" }
+    { "type": "damage", "amount": 3, "damageType": "ranged", "target": "chosen1" }
   ]
 }

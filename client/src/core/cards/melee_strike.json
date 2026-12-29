@@ -3,9 +3,9 @@
   "name": "Ближний удар",
   "type": "base",
   "category": "attack",
-  "condition": { "position": { "row": "vanguard" } },
+  "condition": { "none": true },
   "cost": { "type": "none" },
   "effects": [
-    { "type": "damage", "amount": 4, "damageType": "melee", "target": "chosen"  }
+    { "type": "damage", "amount": 4, "damageType": "melee", "target": "chosen1"  }
   ]
 }

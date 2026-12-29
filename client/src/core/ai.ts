@@ -1,8 +1,10 @@
 import { getCard } from "./cards";
-import { canPlayCard, getLegalTargets } from "./interpreter";
+import { canPlayCard, getLegalTargetsForSlot, getTargetSlots } from "./interpreter";
 import type { Action, GameState, TargetSelection, Unit } from "./types";
 
 export function chooseMove(state: GameState, unit: Unit): Action | null {
+  if (unit.statuses.some((status) => status.id === "stun")) return null;
+
   for (const cardId of unit.hand) {
     const card = getCard(cardId);
     if (card.type !== "skill" || card.effects.length === 0 || !canPlayCard(state, unit, card).ok) continue;
@@ -28,18 +30,23 @@ function chooseTargets(
   effects: ReturnType<typeof getCard>["effects"],
 ): TargetSelection[] | null {
   const targets: TargetSelection[] = [];
-  for (const [effectIndex, effect] of effects.entries()) {
+  for (const effect of effects) {
     if (effect.target === "allies") {
       const needsHealing = Object.values(state.units).some(
         (ally) => ally.side === unit.side && ally.hp > 0 && ally.hp < ally.maxHp,
       );
       if (!needsHealing) return null;
-      continue;
     }
-    const legal = getLegalTargets(state, unit, effect);
+  }
+
+  for (const slot of getTargetSlots(effects)) {
+    const legal = getLegalTargetsForSlot(state, unit, effects, slot);
     if (legal.length === 0) return null;
     const available = legal.filter((targetId) => !targets.some((target) => target.unitId === targetId));
     const candidates = available.length > 0 ? available : legal;
+    const effect = effects.find((candidate) => candidate.target === slot && candidate.type !== "move") ??
+      effects.find((candidate) => candidate.target === slot);
+    if (!effect) return null;
     const sorted = candidates.sort((a, b) => {
       const first = state.units[a];
       const second = state.units[b];
@@ -52,7 +59,7 @@ function chooseTargets(
       }
       return first.hp + first.armor - (second.hp + second.armor);
     });
-    targets.push({ effectIndex, unitId: sorted[0] });
+    targets.push({ slot, unitId: sorted[0] });
   }
   return targets;
 }

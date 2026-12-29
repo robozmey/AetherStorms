@@ -1,5 +1,5 @@
 import { getCard } from "@/core/cards";
-import { canPlayCard, getLegalTargets } from "@/core/interpreter";
+import { canPlayCard, getLegalTargetsForSlot, getTargetSlots } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
 import { CardFace } from "./CardFace";
 
@@ -22,8 +22,8 @@ export function BasePanel() {
           {active.base.map((cardId) => {
             const card = getCard(cardId);
             const result = canPlayCard(state, active, card);
-            const hasTargets = card.effects.every(
-              (effect) => effect.target !== "chosen" || getLegalTargets(state, active, effect).length > 0,
+            const hasTargets = getTargetSlots(card.effects).every(
+              (slot) => getLegalTargetsForSlot(state, active, card.effects, slot).length > 0,
             );
             return (
               <CardFace

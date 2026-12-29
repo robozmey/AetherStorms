@@ -6,6 +6,6 @@
   "condition": { "none": true },
   "cost": { "type": "none" },
   "effects": [
-    { "type": "heal", "amount": 3, "target": "chosen"  }
+    { "type": "heal", "amount": 3, "target": "chosen1"  }
   ]
 }

@@ -1,6 +1,6 @@
 import { getCard } from "@/core/cards";
 import { getCharacter } from "@/core/characters";
-import { getLegalTargets } from "@/core/interpreter";
+import { getLegalTargetsForSlot } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
 
 const lanes = [
@@ -34,8 +34,9 @@ export function Board() {
   const active = state.units[activeId];
   const lastAction = state.log.at(-1);
   const card = pendingPlay ? getCard(pendingPlay.cardId) : null;
-  const effect = selectingTargetFor === null ? null : card?.effects[selectingTargetFor];
-  const legalTargets = effect ? getLegalTargets(state, active, effect) : [];
+  const legalTargets = selectingTargetFor && card
+    ? getLegalTargetsForSlot(state, active, card.effects, selectingTargetFor)
+    : [];
 
   return (
     <section className="battlefield" aria-label="Поле боя">
@@ -50,9 +51,10 @@ export function Board() {
                 const isTarget = legalTargets.includes(unit.id);
                 const isActive = unit.id === activeId;
                 const isPlayer = unit.kind === "player";
+                const isStunned = unit.statuses.some((status) => status.id === "stun");
                 const selectedTargetNumbers = pendingTargets.flatMap((selection) =>
                   selection.unitId === unit.id
-                    ? [card?.effects.slice(0, selection.effectIndex + 1).filter((item) => item.target === "chosen").length ?? 1]
+                    ? [selection.slot === "chosen1" ? 1 : 2]
                     : [],
                 );
                 const targetLabel = selectedTargetNumbers.length > 0
@@ -67,6 +69,7 @@ export function Board() {
                       unit.side,
                       isPlayer ? "player-unit" : "",
                       isActive ? "active-unit" : "",
+                      isStunned ? "stunned-unit" : "",
                       wasAffected ? "impact-target" : "",
                       selectedTargetNumbers.length > 0 ? "selected-target" : "",
                       unit.hp <= 0 ? "defeated" : "",
@@ -85,7 +88,10 @@ export function Board() {
                       {isPlayer ? "ВАШ ПЕРСОНАЖ" : unit.side === "team" ? "СОЮЗНИК" : "ПРОТИВНИК"}
                     </span>
                     <strong>{unit.name}{isPlayer && <span className="you-marker">ВЫ</span>}</strong>
-                    <span className="unit-class">{classNames[unit.class]}</span>
+                    <span className="unit-class">
+                      {classNames[unit.class]}
+                      {isStunned && <span className="unit-status"> · ОГЛУШЁН</span>}
+                    </span>
                     <span className="health-track">
                       <span style={{ width: `${Math.max(0, (unit.hp / unit.maxHp) * 100)}%` }} />
                     </span>

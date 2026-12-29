@@ -6,6 +6,6 @@
   "condition": { "none": true },
   "cost": { "type": "none" },
   "effects": [
-    { "type": "reposition", "target": "chosen" }
+    { "type": "reposition", "target": "chosen1" }
   ]
 }
