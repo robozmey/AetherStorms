@@ -1,4 +1,8 @@
-import type { MouseEventHandler, ReactNode } from "react";
+import type {
+  MouseEventHandler,
+  PointerEventHandler,
+  ReactNode,
+} from "react";
 import { getCard } from "@/core/cards";
 import type { CardCategory } from "@/core/cards";
 
@@ -17,9 +21,25 @@ interface Props {
   children: ReactNode;
   onMouseEnter?: MouseEventHandler<HTMLElement>;
   onMouseLeave?: MouseEventHandler<HTMLElement>;
+  onPointerDown?: PointerEventHandler<HTMLElement>;
+  onPointerMove?: PointerEventHandler<HTMLElement>;
+  onPointerUp?: PointerEventHandler<HTMLElement>;
+  onPointerCancel?: PointerEventHandler<HTMLElement>;
+  onClickCapture?: MouseEventHandler<HTMLElement>;
 }
 
-export function CardFace({ cardId, className = "", children, onMouseEnter, onMouseLeave }: Props) {
+export function CardFace({
+  cardId,
+  className = "",
+  children,
+  onMouseEnter,
+  onMouseLeave,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onClickCapture,
+}: Props) {
   const card = getCard(cardId);
   const visual = categoryVisuals[card.category];
   const effectSummary = card.effects.length === 0
@@ -50,6 +70,11 @@ export function CardFace({ cardId, className = "", children, onMouseEnter, onMou
       className={`game-card category-${card.category} ${className}`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      onClickCapture={onClickCapture}
     >
       <div
         className="game-card-art"

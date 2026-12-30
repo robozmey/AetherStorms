@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { getCard } from "../core/cards";
 import type { CardEffect } from "../core/cards";
 
@@ -26,13 +27,14 @@ interface Props {
     cardId: string;
     playable: boolean;
     reason?: string;
+    mobile?: boolean;
 }
 
-export function CardPopover({ cardId, playable, reason }: Props) {
+export function CardPopover({ cardId, playable, reason, mobile = false }: Props) {
     const card = getCard(cardId);
 
-    return (
-        <div className="card-popover">
+    const content = (
+        <div className={`card-popover ${mobile ? "card-popover-mobile" : ""}`}>
         <div className="popover-header">
             <span className="popover-name">{card.name}</span>
             <span className="popover-type">{card.type === "skill" ? "навык" : "база"}</span>
@@ -68,4 +70,8 @@ export function CardPopover({ cardId, playable, reason }: Props) {
         </div>
         </div>
     );
+
+    return mobile && typeof document !== "undefined"
+        ? createPortal(content, document.body)
+        : content;
 }

@@ -16,11 +16,17 @@ type PendingPlay =
   | { kind: "skill"; cardId: CardId }
   | { kind: "base"; cardId: CardId; discardCardId: CardId };
 
+export type ControlMode = "buttons" | "gestures";
+
 const BOT_ACTION_DELAY_MS = 750;
 let botGeneration = 0;
+const storedControlMode = typeof window === "undefined"
+  ? null
+  : window.localStorage.getItem("aether-storms-control-mode");
 
 interface GameStore {
   screen: "level-select" | "battle";
+  controlMode: ControlMode;
   state: GameState;
   pendingPlay: PendingPlay | null;
   selectingTargetFor: TargetSlot | null;
@@ -36,6 +42,7 @@ interface GameStore {
   startLevel: (levelId: string) => void;
   restartLevel: () => void;
   showLevelSelect: () => void;
+  setControlMode: (mode: ControlMode) => void;
 }
 
 function activeUnit(state: GameState) {
@@ -131,6 +138,7 @@ function prepareTargets(
 
 export const useGameStore = create<GameStore>((set, get) => ({
   screen: "level-select",
+  controlMode: storedControlMode === "gestures" ? "gestures" : "buttons",
   state: createInitialGame(levels[0].id),
   pendingPlay: null,
   selectingTargetFor: null,
@@ -244,5 +252,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
       basePanelDiscard: null,
       message: "",
     });
+  },
+
+  setControlMode: (mode) => {
+    window.localStorage.setItem("aether-storms-control-mode", mode);
+    set({ controlMode: mode });
   },
 }));

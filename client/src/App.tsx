@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { Board } from "@/ui/Board";
 import { Hand } from "@/ui/Hand";
@@ -15,6 +16,10 @@ export default function App() {
   const winner = state.winner;
   const basePanelDiscard = useGameStore((store) => store.basePanelDiscard);
   const level = getLevel(state.levelId);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen, winner]);
 
   return (
     <div className="app">

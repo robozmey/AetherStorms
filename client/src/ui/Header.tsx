@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { useGameStore } from "@/store/useGameStore";
+import { SettingsPanel } from "./SettingsPanel";
 
 export function Header() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const { turn, phase } = useGameStore((s) => s.state);
   const screen = useGameStore((s) => s.screen);
   const showLevelSelect = useGameStore((s) => s.showLevelSelect);
@@ -22,9 +25,22 @@ export function Header() {
             <span>{phase === "result" ? "БОЙ ЗАВЕРШЁН" : active.kind === "player" ? "ВАШ ХОД" : `ХОД: ${active.name.toUpperCase()}`}</span>
             <span className="round-number">РАУНД {turn}</span>
           </div>
-          <button className="quiet-button" onClick={showLevelSelect}>Выбор уровня</button>
         </>
       )}
+      <div className="header-actions">
+        {screen === "battle" && (
+          <button className="quiet-button" onClick={showLevelSelect}>Выбор уровня</button>
+        )}
+        <button
+          className="quiet-button settings-trigger"
+          onClick={() => setSettingsOpen(true)}
+          aria-label="Настройки"
+          title="Настройки"
+        >
+          ⚙
+        </button>
+      </div>
+      {settingsOpen && <SettingsPanel onClose={() => setSettingsOpen(false)} />}
     </header>
   );
 }
