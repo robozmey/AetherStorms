@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({command}) => ({
+  base: command === 'build' ? '/AetherStorms/' : '/',
   plugins: [react()],
   server: {
     fs: {
@@ -15,4 +16,4 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     }
   },
-})
+}))
