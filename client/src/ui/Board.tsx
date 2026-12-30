@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { getCard } from "@/core/cards";
 import { getCharacter } from "@/core/characters";
 import { getLegalTargetsForSlot } from "@/core/interpreter";
@@ -30,6 +31,14 @@ const classSymbols = {
   mage: "✧",
 };
 
+interface AttackBeam {
+  id: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
 export function Board() {
   const state = useGameStore((store) => store.state);
   const selectingTargetFor = useGameStore((store) => store.selectingTargetFor);
@@ -39,13 +48,51 @@ export function Board() {
   const activeId = state.order[state.activeIndex];
   const active = state.units[activeId];
   const lastAction = state.log.at(-1);
+  const battlefieldRef = useRef<HTMLElement>(null);
+  const [attackBeams, setAttackBeams] = useState<{ width: number; height: number; beams: AttackBeam[] } | null>(null);
   const card = pendingPlay ? getCard(pendingPlay.cardId) : null;
   const legalTargets = selectingTargetFor && card
     ? getLegalTargetsForSlot(state, active, card.effects, selectingTargetFor)
     : [];
 
+  useLayoutEffect(() => {
+    const field = battlefieldRef.current;
+    if (!field || !lastAction || lastAction.kind === "pass") {
+      setAttackBeams(null);
+      return;
+    }
+
+    const damageTargets = lastAction.effects.filter(
+      (effect) => effect.type === "damage" && effect.targetId !== lastAction.actorId,
+    );
+    const source = field.querySelector<HTMLElement>(`[data-unit-id="${lastAction.actorId}"]`);
+    if (!source || damageTargets.length === 0) {
+      setAttackBeams(null);
+      return;
+    }
+
+    const fieldRect = field.getBoundingClientRect();
+    const sourceRect = source.getBoundingClientRect();
+    const beams = damageTargets.flatMap(({ targetId }, index) => {
+      const target = field.querySelector<HTMLElement>(`[data-unit-id="${targetId}"]`);
+      if (!target) return [];
+      const targetRect = target.getBoundingClientRect();
+      return [{
+        id: `${state.log.length}-${targetId}-${index}`,
+        x1: sourceRect.left + sourceRect.width / 2 - fieldRect.left,
+        y1: sourceRect.top + sourceRect.height / 2 - fieldRect.top,
+        x2: targetRect.left + targetRect.width / 2 - fieldRect.left,
+        y2: targetRect.top + targetRect.height / 2 - fieldRect.top,
+      }];
+    });
+
+    setAttackBeams({ width: fieldRect.width, height: fieldRect.height, beams });
+    const timeout = window.setTimeout(() => setAttackBeams(null), 600);
+    return () => window.clearTimeout(timeout);
+  }, [lastAction, state.log.length]);
+
   return (
-    <section className="battlefield" aria-label="Поле боя">
+    <section className="battlefield" aria-label="Поле боя" ref={battlefieldRef}>
       {lanes.map((lane) => (
         <div className={`battle-lane ${lane.side}`} key={`${lane.side}-${lane.row}`}>
           <h2>{lane.label}</h2>
@@ -67,9 +114,13 @@ export function Board() {
                   ? `ЦЕЛЬ ${selectedTargetNumbers.join(", ")} ✓${isTarget ? " · ЕЩЁ" : ""}`
                   : isTarget ? "ВЫБРАТЬ ЦЕЛЬ" : null;
                 const wasAffected = lastAction?.effects.some((result) => result.targetId === unit.id) ?? false;
+                const tookDamage = lastAction?.effects.some(
+                  (result) => result.targetId === unit.id && result.type === "damage",
+                ) ?? false;
                 return (
                   <button
                     aria-current={isActive ? "true" : undefined}
+                    data-unit-id={unit.id}
                     className={[
                       "unit-card",
                       unit.side,
@@ -77,6 +128,7 @@ export function Board() {
                       isActive ? "active-unit" : "",
                       isStunned ? "stunned-unit" : "",
                       wasAffected ? "impact-target" : "",
+                      tookDamage ? "damage-shake" : "",
                       selectedTargetNumbers.length > 0 ? "selected-target" : "",
                       unit.hp <= 0 ? "defeated" : "",
                       isTarget ? "valid-target" : "",
@@ -112,6 +164,26 @@ export function Board() {
           </div>
         </div>
       ))}
+      {attackBeams && (
+        <svg
+          aria-hidden="true"
+          className="attack-overlay"
+          viewBox={`0 0 ${attackBeams.width} ${attackBeams.height}`}
+          preserveAspectRatio="none"
+        >
+          {attackBeams.beams.map((beam) => (
+            <line
+              className="attack-beam"
+              key={beam.id}
+              pathLength="1"
+              x1={beam.x1}
+              y1={beam.y1}
+              x2={beam.x2}
+              y2={beam.y2}
+            />
+          ))}
+        </svg>
+      )}
     </section>
   );
 }

@@ -13,14 +13,33 @@ interface HandPileProps {
 }
 
 function HandPile({ label, count, kind, topCardId }: HandPileProps) {
+  const visibleBacks = Math.min(Math.max(count - 1, 0), 4);
+
   return (
     <aside className={`hand-pile ${kind}`} aria-label={`${label}: ${count} карт`}>
       {kind === "deck" && count > 0 ? (
-        <div className="game-card hand-pile-card deck-pile-card" aria-hidden="true">
-          <div className="deck-pile-pattern"><span>AS</span></div>
+        <div className="hand-pile-card deck-pile-card" aria-hidden="true">
+          {Array.from({ length: visibleBacks }, (_, index) => {
+            const layer = visibleBacks - index;
+            return <i className={`deck-card-layer deck-card-layer-${layer}`} key={layer} />;
+          })}
+          <div className="deck-card-front">
+            <div className="deck-pile-pattern"><span>AS</span></div>
+            <span className="deck-count-indicator">{count}</span>
+          </div>
         </div>
       ) : kind === "discard" && topCardId ? (
-        <CardFace cardId={topCardId} className="hand-pile-card">{null}</CardFace>
+        <CardFace
+          key={`${topCardId}-${count}`}
+          cardId={topCardId}
+          className="hand-pile-card discard-enter"
+        >
+          {null}
+        </CardFace>
+      ) : kind === "discard" ? (
+        <div className="hand-pile-card empty-discard-slot" aria-hidden="true">
+          <span>Пусто</span>
+        </div>
       ) : (
         <div
           className={[
@@ -41,7 +60,6 @@ function HandPile({ label, count, kind, topCardId }: HandPileProps) {
           <div className="game-card-actions" />
         </div>
       )}
-      <span className="hand-pile-count">{label} · {count}</span>
     </aside>
   );
 }
@@ -85,8 +103,8 @@ export function Hand() {
             const playable = canAct && result.ok && hasTargets;
             return (
               <CardFace
-                className={`hand-card ${!playable ? "unplayable" : ""}`}
-                key={`${player.id}-${cardId}-${index}`}
+                className={`hand-card card-draw ${!playable ? "unplayable" : ""}`}
+                key={`${player.id}-${cardId}-${player.hand.slice(0, index).filter((id) => id === cardId).length}`}
                 cardId={cardId}
                 onMouseEnter={() => setHoveredCard({ unitId: player.id, index })}
                 onMouseLeave={() => setHoveredCard(null)}
@@ -120,7 +138,7 @@ export function Hand() {
         <HandPile label="Колода" count={player.deck.length} kind="deck" />
       </div>
       <div className="hand-footer">
-        <span>Сыгранные карты попадут в сброс и вернутся после перемешивания колоды.</span>
+        <span className="hand-footer-note">Сыгранные карты попадут в сброс и вернутся после перемешивания колоды.</span>
       </div>
     </section>
   );
