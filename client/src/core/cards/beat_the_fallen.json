@@ -1,7 +1,7 @@
 {
   "id": "beat_the_fallen",
   "name": "Бей лежачего",
-  "art": "/art/cards/beat_the_fallen.webp",
+  "art": "art/cards/beat_the_fallen.webp",
   "type": "skill",
   "category": "attack",
   "condition": { "none": true },

@@ -3,7 +3,7 @@
   "name": "Танк",
   "class": "tank",
   "maxHp": 24,
-  "art": "/art/characters/tank.jpeg",
+  "art": "art/characters/tank.jpeg",
   "deck": ["magic_armor", "ram", "joint_strike", "stunning_strike", "beat_the_fallen", "angry_strike", "magic_armor", "ram", "dummy", "dummy", "joint_strike", "magic_armor"],
   "base": ["melee_strike", "ranged_shot"]
 }

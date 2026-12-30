@@ -1,7 +1,7 @@
 {
   "id": "sniper_shot",
   "name": "Снайперский выстрел",
-  "art": "/art/cards/sniper_shot.jpeg",
+  "art": "art/cards/sniper_shot.jpeg",
   "type": "skill",
   "category": "attack",
   "condition": { "position": { "row": "rear" } },

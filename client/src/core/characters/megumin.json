@@ -3,7 +3,7 @@
   "name": "Мегумин",
   "class": "mage",
   "maxHp": 10,
-  "art": "/art/characters/megumin.png",
+  "art": "art/characters/megumin.png",
   "deck": ["ekusu_purooo_jon", "magic_armor", "mass_heal", "heal_skill", "double_shot", "sniper_shot", "stunning_strike", "reposition", "dummy", "dummy", "magic_armor", "mass_heal"],
   "base": ["melee_strike", "ranged_shot"]
 }

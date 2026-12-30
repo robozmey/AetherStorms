@@ -1,7 +1,7 @@
 {
   "id": "stunning_strike",
   "name": "Оглушающий удар",
-  "art": "/art/cards/stunning_strike.jpg",
+  "art": "art/cards/stunning_strike.jpg",
   "type": "skill",
   "category": "control",
   "condition": { "none": true },

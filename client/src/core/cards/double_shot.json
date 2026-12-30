@@ -1,7 +1,7 @@
 {
   "id": "double_shot",
   "name": "Двойной выстрел",
-  "art": "/art/cards/double_shot.jpg",
+  "art": "art/cards/double_shot.jpg",
   "type": "skill",
   "category": "attack",
   "condition": { "position": { "row": "rear" } },
