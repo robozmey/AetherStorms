@@ -1,7 +1,7 @@
 import type { GameState, Unit } from "./types";
 import { getCharacter } from "./characters";
 import { getLevel } from "./levels";
-import { drawCard, shuffleCards } from "./moves";
+import { drawCard, shuffleCards } from "./deck";
 
 function createUnit(
   id: string,
@@ -43,12 +43,11 @@ export function createInitialGame(levelId: string): GameState {
     createUnit("companion", "medic", "team", "companion", "rear"),
     createUnit("scout", "guardian", "team", "companion", "vanguard"),
   ];
-  const enemies = level.enemies.map(({ id, characterId, row }) =>
-    createUnit(id, characterId, "enemy", "enemy", row),
-  );
+  const enemies = createStageEnemies(levelId, 1);
   const units = [...team, ...enemies];
   const state: GameState = {
     levelId: level.id,
+    stageIndex: 1,
     phase: "battle",
     turn: 1,
     order: units.map((unit) => unit.id),
@@ -64,4 +63,14 @@ export function createInitialGame(levelId: string): GameState {
     for (let i = 0; i < unit.handSize; i += 1) drawCard(unit);
   }
   return state;
+}
+
+export function createStageEnemies(levelId: string, stageNumber: number): Unit[] {
+  const stage = getLevel(levelId).stages[stageNumber - 1];
+  if (!stage) {
+    throw new Error(`Unknown stage ${stageNumber} for level ${levelId}`);
+  }
+  return stage.enemies.map(({ id, characterId, row }) =>
+    createUnit(id, characterId, "enemy", "enemy", row),
+  );
 }

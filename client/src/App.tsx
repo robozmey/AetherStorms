@@ -41,7 +41,10 @@ export default function App() {
               <h1>{level.name}</h1>
               <p>{level.description}</p>
             </div>
-            <div className="objective"><span>ЦЕЛЬ</span><strong>{level.objective}</strong></div>
+            <div className="objective">
+              <span>ЦЕЛЬ · СТАДИЯ {state.stageIndex}/{level.stages.length}</span>
+              <strong>{level.objective}</strong>
+            </div>
           </section>
           <TargetPicker />
           <section className="combat-area">

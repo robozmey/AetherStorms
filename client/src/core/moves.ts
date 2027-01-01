@@ -1,10 +1,15 @@
 import { getCard } from "./cards";
+import { drawCard, shuffleCards } from "./deck";
+import { createStageEnemies } from "./setup";
+import { getLevel } from "./levels";
 import type { Action, CombatLogEntry, GameState, Result, TargetSelection, Unit } from "./types";
 import {
   canPlayCard,
   getLegalTargetsForSlot,
   getTargetSlots,
 } from "./interpreter";
+
+export { drawCard, shuffleCards } from "./deck";
 
 export function takeAction(
   state: GameState,
@@ -108,6 +113,7 @@ export function takeAction(
     ...(action.kind === "base" ? { discardedCardId: action.discardCardId } : {}),
     effects: loggedEffects,
   });
+  checkBattleResult(state);
   finishTurn(state, unitId);
   return { ok: true };
 }
@@ -214,7 +220,6 @@ function applyEffect(
       target.statuses = target.statuses.filter((status) => status.id !== effect.status?.id);
       target.statuses.push({ id: effect.status.id, duration: effect.status.duration });
     }
-    checkBattleResult(state);
     return {
       targetId,
       type: "damage",
@@ -240,11 +245,32 @@ function applyEffect(
 
 function checkBattleResult(state: GameState) {
   const teamAlive = Object.values(state.units).some((unit) => unit.side === "team" && unit.hp > 0);
-  const enemiesAlive = Object.values(state.units).some((unit) => unit.side === "enemy" && unit.hp > 0);
-  if (!teamAlive || !enemiesAlive) {
-    state.winner = teamAlive ? "team" : "enemy";
+  if (!teamAlive) {
+    state.winner = "enemy";
     state.phase = "result";
+    return;
   }
+  const enemiesAlive = state.order.some((unitId) => {
+    const unit = state.units[unitId];
+    return unit?.side === "enemy" && unit.hp > 0;
+  });
+  if (enemiesAlive) return;
+
+  const level = getLevel(state.levelId);
+  if (state.stageIndex < level.stages.length) {
+    const nextStageIndex = state.stageIndex + 1;
+    const enemies = createStageEnemies(state.levelId, nextStageIndex);
+    Object.assign(state.units, Object.fromEntries(enemies.map((unit) => [unit.id, unit])));
+    state.order = [
+      ...state.order.filter((unitId) => state.units[unitId]?.side === "team"),
+      ...enemies.map((unit) => unit.id),
+    ];
+    state.stageIndex = nextStageIndex;
+    return;
+  }
+
+  state.winner = "team";
+  state.phase = "result";
 }
 
 function finishTurn(state: GameState, currentId: string) {
@@ -308,23 +334,4 @@ export function passTurn(state: GameState) {
   });
   if (stunned && active) consumeTurnStatuses(active);
   finishTurn(state, activeId);
-}
-
-export function drawCard(unit: Unit) {
-  if (unit.kind === "unit" || unit.hand.length >= unit.handSize) return;
-  if (unit.deck.length === 0 && unit.discard.length > 0) {
-    unit.deck = shuffleCards(unit.discard);
-    unit.discard = [];
-  }
-  const card = unit.deck.pop();
-  if (card) unit.hand.push(card);
-}
-
-export function shuffleCards(cards: string[]) {
-  const shuffled = [...cards];
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
 }

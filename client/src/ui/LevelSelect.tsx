@@ -34,8 +34,11 @@ export function LevelSelect() {
               <span>ЦЕЛЬ</span>
               <strong>{level.objective}</strong>
             </span>
+            <span className="level-enemies">Стадии: {level.stages.length}</span>
             <span className="level-enemies">
-              Противники: {level.enemies.map(({ characterId }) => getCharacter(characterId).name).join(", ")}
+              Противники: {[...new Set(level.stages.flatMap((stage) =>
+                stage.enemies.map(({ characterId }) => getCharacter(characterId).name),
+              ))].join(", ")}
             </span>
             <span className="level-start">Начать уровень <span aria-hidden="true">→</span></span>
           </button>

@@ -46,6 +46,7 @@ export function Board() {
   const pendingTargets = useGameStore((store) => store.pendingTargets);
   const selectTarget = useGameStore((store) => store.selectTarget);
   const activeId = state.order[state.activeIndex];
+  const activeUnitIds = new Set(state.order);
   const active = state.units[activeId];
   const lastAction = state.log.at(-1);
   const battlefieldRef = useRef<HTMLElement>(null);
@@ -98,7 +99,7 @@ export function Board() {
           <h2>{lane.label}</h2>
           <div className="unit-grid">
             {Object.values(state.units)
-              .filter((unit) => unit.side === lane.side && unit.row === lane.row)
+              .filter((unit) => activeUnitIds.has(unit.id) && unit.side === lane.side && unit.row === lane.row)
               .map((unit) => {
                 const character = getCharacter(unit.characterId);
                 const isTarget = legalTargets.includes(unit.id);
