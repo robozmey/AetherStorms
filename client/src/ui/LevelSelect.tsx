@@ -4,13 +4,17 @@ import { useGameStore } from "@/store/useGameStore";
 
 export function LevelSelect() {
   const startLevel = useGameStore((store) => store.startLevel);
+  const showGallery = useGameStore((store) => store.showGallery);
 
   return (
     <main className="level-select">
       <div className="level-intro">
-        <span className="eyebrow">КАМПАНИЯ · ПРИГРАНИЧЬЕ</span>
-        <h1>Выберите уровень</h1>
-        <p>Подготовьте отряд и выберите, куда отправиться дальше.</p>
+        <div>
+          <span className="eyebrow">КАМПАНИЯ · ПРИГРАНИЧЬЕ</span>
+          <h1>Выберите уровень</h1>
+          <p>Подготовьте отряд и выберите, куда отправиться дальше.</p>
+        </div>
+        <button className="quiet-button" onClick={showGallery}>Галерея персонажей</button>
       </div>
       <div className="level-grid">
         {levels.map((level) => (

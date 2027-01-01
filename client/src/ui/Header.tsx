@@ -7,6 +7,7 @@ export function Header() {
   const { turn, phase } = useGameStore((s) => s.state);
   const screen = useGameStore((s) => s.screen);
   const showLevelSelect = useGameStore((s) => s.showLevelSelect);
+  const showGallery = useGameStore((s) => s.showGallery);
   const active = useGameStore((s) => {
     const st = s.state;
     return st.units[st.order[st.activeIndex]];
@@ -28,6 +29,9 @@ export function Header() {
         </>
       )}
       <div className="header-actions">
+        {screen === "level-select" && (
+          <button className="quiet-button" onClick={showGallery}>Галерея</button>
+        )}
         {screen === "battle" && (
           <button className="quiet-button" onClick={showLevelSelect}>Выбор уровня</button>
         )}

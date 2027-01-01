@@ -1,6 +1,7 @@
 {
   "id": "ekusu_purooo_jon",
   "name": "Ekusu-purooo-jon!",
+  "art": "art/cards/ekusu_purooo_jon.jpg",
   "type": "skill",
   "category": "attack",
   "condition": { "none": true },

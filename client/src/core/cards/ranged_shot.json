@@ -1,6 +1,7 @@
 {
   "id": "ranged_shot",
   "name": "Выстрел",
+  "art": "art/cards/ranged_shot.jpeg",
   "type": "base",
   "category": "attack",
   "condition": { "none": true },

@@ -4,6 +4,7 @@ import { canPlayCard, getLegalTargetsForSlot, getTargetSlots } from "@/core/inte
 import { useGameStore } from "@/store/useGameStore";
 import type { CardId } from "@/core/types";
 import { CardPopover } from "./CardPopover";
+import { CardDetailModal } from "./CardDetailModal";
 import { CardFace } from "./CardFace";
 
 interface CardPress {
@@ -86,6 +87,7 @@ export function Hand() {
   const [hoveredCard, setHoveredCard] = useState<{ unitId: string; index: number } | null>(null);
   const [gesturePreview, setGesturePreview] = useState<{ index: number; direction: "up" | "down" } | null>(null);
   const [selectedHandIndex, setSelectedHandIndex] = useState<number | null>(null);
+  const [detailCardId, setDetailCardId] = useState<CardId | null>(null);
   const activePress = useRef<CardPress | null>(null);
   const suppressClick = useRef(false);
   const active = state.units[state.order[state.activeIndex]];
@@ -243,6 +245,10 @@ export function Hand() {
                 onPointerUp={finishCardPress}
                 onPointerCancel={cancelCardPress}
                 onClickCapture={suppressHeldClick}
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("button")) return;
+                  setDetailCardId(cardId);
+                }}
               >
                 <button
                   className="card-play"
@@ -282,6 +288,13 @@ export function Hand() {
       <div className="hand-footer">
         <span className="hand-footer-note">Сыгранные карты попадут в сброс и вернутся после перемешивания колоды.</span>
       </div>
+      {detailCardId && (
+        <CardDetailModal
+          cardId={detailCardId}
+          onClose={() => setDetailCardId(null)}
+          playableLabel={canAct ? "Карта доступна для розыгрыша" : "Сейчас нельзя разыграть карту"}
+        />
+      )}
     </section>
   );
 }

@@ -1,6 +1,7 @@
 {
   "id": "joint_strike",
   "name": "Совместный удар",
+  "art": "art/cards/joint_strike.jpg",
   "type": "skill",
   "category": "attack",
   "condition": { "companionInSameRow": true },

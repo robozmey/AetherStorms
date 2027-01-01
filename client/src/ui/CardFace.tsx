@@ -26,6 +26,7 @@ interface Props {
   onPointerUp?: PointerEventHandler<HTMLElement>;
   onPointerCancel?: PointerEventHandler<HTMLElement>;
   onClickCapture?: MouseEventHandler<HTMLElement>;
+  onClick?: MouseEventHandler<HTMLElement>;
 }
 
 export function CardFace({
@@ -39,6 +40,7 @@ export function CardFace({
   onPointerUp,
   onPointerCancel,
   onClickCapture,
+  onClick,
 }: Props) {
   const card = getCard(cardId);
   const visual = categoryVisuals[card.category];
@@ -82,6 +84,7 @@ export function CardFace({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       onClickCapture={onClickCapture}
+      onClick={onClick}
     >
       <div
         className="game-card-art"

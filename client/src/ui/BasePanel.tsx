@@ -4,6 +4,7 @@ import { canPlayCard, getLegalTargetsForSlot, getTargetSlots } from "@/core/inte
 import { useGameStore } from "@/store/useGameStore";
 import type { CardId } from "@/core/types";
 import { CardPopover } from "./CardPopover";
+import { CardDetailModal } from "./CardDetailModal";
 import { CardFace } from "./CardFace";
 
 interface BaseCardPress {
@@ -21,6 +22,7 @@ export function BasePanel() {
   const chooseBase = useGameStore((store) => store.chooseBase);
   const cancel = useGameStore((store) => store.cancelSelection);
   const [previewCardId, setPreviewCardId] = useState<CardId | null>(null);
+  const [detailCardId, setDetailCardId] = useState<CardId | null>(null);
   const activePress = useRef<BaseCardPress | null>(null);
   const suppressClick = useRef<CardId | null>(null);
   const active = state.units[state.order[state.activeIndex]];
@@ -108,6 +110,10 @@ export function BasePanel() {
                   event.stopPropagation();
                   suppressClick.current = null;
                 }}
+                onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("button")) return;
+                  setDetailCardId(cardId);
+                }}
               >
                 <button
                   className="base-select"
@@ -132,6 +138,15 @@ export function BasePanel() {
         </div>
         <button className="quiet-button" onClick={cancel}>Отмена</button>
       </section>
+      {detailCardId && (
+        <CardDetailModal
+          cardId={detailCardId}
+          onClose={() => setDetailCardId(null)}
+          playableLabel={canPlayCard(state, active, getCard(detailCardId)).ok
+            ? "Базовое действие доступно"
+            : "Базовое действие недоступно"}
+        />
+      )}
     </div>
   );
 }

@@ -25,7 +25,7 @@ const storedControlMode = typeof window === "undefined"
   : window.localStorage.getItem("aether-storms-control-mode");
 
 interface GameStore {
-  screen: "level-select" | "battle";
+  screen: "level-select" | "gallery" | "battle";
   controlMode: ControlMode;
   state: GameState;
   pendingPlay: PendingPlay | null;
@@ -42,6 +42,7 @@ interface GameStore {
   startLevel: (levelId: string) => void;
   restartLevel: () => void;
   showLevelSelect: () => void;
+  showGallery: () => void;
   setControlMode: (mode: ControlMode) => void;
 }
 
@@ -246,6 +247,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
     botGeneration += 1;
     set({
       screen: "level-select",
+      pendingPlay: null,
+      selectingTargetFor: null,
+      pendingTargets: [],
+      basePanelDiscard: null,
+      message: "",
+    });
+  },
+
+  showGallery: () => {
+    botGeneration += 1;
+    set({
+      screen: "gallery",
       pendingPlay: null,
       selectingTargetFor: null,
       pendingTargets: [],

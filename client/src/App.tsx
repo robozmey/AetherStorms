@@ -8,6 +8,7 @@ import { Result } from "@/ui/Result";
 import { Header } from "@/ui/Header";
 import { CombatLog } from "@/ui/CombatLog";
 import { LevelSelect } from "@/ui/LevelSelect";
+import { Gallery } from "@/ui/Gallery";
 import { getLevel } from "@/core/levels";
 
 export default function App() {
@@ -26,6 +27,8 @@ export default function App() {
       <Header />
       {screen === "level-select" ? (
         <LevelSelect />
+      ) : screen === "gallery" ? (
+        <Gallery />
       ) : winner ? (
         <Result winner={winner} />
       ) : (

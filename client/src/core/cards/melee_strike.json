@@ -1,6 +1,7 @@
 {
   "id": "melee_strike",
   "name": "Ближний удар",
+  "art": "art/cards/melee_strike.jpg",
   "type": "base",
   "category": "attack",
   "condition": { "none": true },

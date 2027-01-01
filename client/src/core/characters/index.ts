@@ -92,3 +92,7 @@ export function getCharacter(characterId: string): Character {
   }
   return character;
 }
+
+export function getAllCharacters(): Character[] {
+  return [...charactersById.values()];
+}

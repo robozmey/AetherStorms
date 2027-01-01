@@ -1,6 +1,7 @@
 {
   "id": "piercing_shot",
   "name": "Пробивающий выстрел",
+  "art": "art/cards/piercing_shot.webp",
   "type": "skill",
   "category": "attack",
   "condition": { "position": { "row": "rear" } },

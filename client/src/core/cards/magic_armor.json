@@ -1,6 +1,7 @@
 {
   "id": "magic_armor",
   "name": "Магическая броня",
+  "art": "art/cards/magic_armor.webp",
   "type": "skill",
   "category": "defense",
   "condition": { "none": true },

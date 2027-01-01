@@ -1,6 +1,7 @@
 {
   "id": "heal",
   "name": "Лечение",
+  "art": "art/cards/heal.jpg",
   "type": "base",
   "category": "heal",
   "condition": { "none": true },

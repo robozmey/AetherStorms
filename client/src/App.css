@@ -175,6 +175,7 @@ h1,h2,p { margin: 0; }
 .primary-button { padding: 12px 18px; border: 0; border-radius: 7px; background: var(--green); color: #1a2115; cursor: pointer; font-weight: 700; }
 .level-select { width: min(1120px,92vw); min-height: 0; flex: 1; overflow-y: auto; margin: 0 auto; padding: clamp(32px,7vh,82px) 0; }
 .level-intro { max-width: 720px; margin-bottom: 30px; }
+.level-select > .level-intro { display: flex; max-width: none; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .level-intro h1 { margin-top: 9px; color: #eff2ec; font: 800 clamp(32px,4vw,48px)/1.1 "Manrope",sans-serif; letter-spacing: -1.5px; }
 .level-intro p { margin-top: 12px; color: var(--muted); font-size: 16px; }
 .level-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 16px; }
@@ -210,6 +211,57 @@ h1,h2,p { margin: 0; }
 .control-mode-option strong { color: #edf2e8; font-size: 13px; }
 .control-mode-option small { margin-top: 4px; color: #aab4a7; font-size: 11px; line-height: 1.45; }
 .settings-done { margin-top: 18px; }
+.gallery-screen { width: min(1120px,92vw); min-height: 0; flex: 1; overflow-y: auto; margin: 0 auto; padding: clamp(24px,5vh,54px) 0 40px; }
+.gallery-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.gallery-intro h1 { margin-top: 8px; color: #eff2ec; font: 800 clamp(30px,4vw,46px)/1.1 "Manrope",sans-serif; }
+.gallery-intro p { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,330px),1fr)); gap: 16px; }
+.gallery-character { min-width: 0; padding: 16px; border: 1px solid #354138; border-radius: 12px; background: linear-gradient(145deg,#202822,#171c19); }
+.gallery-character-header { display: grid; grid-template-columns: 78px minmax(0,1fr); align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #303a33; }
+.gallery-character-art { width: 78px; height: 78px; overflow: hidden; border: 1px solid #48544a; border-radius: 10px; background: #293329; }
+.gallery-character-art img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-character-art span { display: grid; height: 100%; place-items: center; color: var(--green); font-size: 32px; }
+.gallery-character-class { color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+.gallery-character-header h2 { margin: 4px 0 6px; color: #edf1e9; font: 800 21px "Manrope",sans-serif; }
+.gallery-health { color: #c5ccc3; font-size: 12px; }
+.gallery-deck,.gallery-base { margin-top: 14px; }
+.gallery-deck h3,.gallery-base h3 { display: flex; justify-content: space-between; margin: 0 0 8px; color: #cbd4c7; font-size: 11px; text-transform: uppercase; letter-spacing: .8px; }
+.gallery-deck h3 span,.gallery-base h3 span { color: var(--green); }
+.gallery-card-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.gallery-mini-card { min-width: 0; min-height: 112px; padding: 7px; border: 1px solid #4b554d; border-radius: 8px; background: #252c27; color: #edf1e9; }
+.gallery-mini-card.category-heal { border-color: #3e704c; }
+.gallery-mini-card.category-control { border-color: #446b9a; }
+.gallery-mini-card.category-defense { border-color: #8a806c; background: #ded3bd; color: #27231d; }
+.gallery-mini-card.category-attack { border-color: #7a4642; }
+.gallery-mini-card.category-dummy { border-color: #666; filter: saturate(.7); }
+.gallery-mini-art { position: relative; height: 48px; margin-bottom: 6px; overflow: hidden; border-radius: 5px; background: #181e1a; }
+.gallery-mini-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gallery-mini-art span { position: absolute; z-index: 1; top: 4px; left: 5px; color: #eef2ea; font-size: 12px; text-shadow: 0 1px 4px #000; }
+.gallery-mini-card strong { display: block; min-height: 27px; overflow: hidden; font-size: 9px; line-height: 1.35; }
+.gallery-mini-card small { display: block; margin-top: 4px; color: inherit; font-size: 8px; opacity: .75; }
+.gallery-base-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.gallery-base-card { display: flex; min-width: 92px; flex: 1 1 92px; align-items: center; gap: 7px; padding: 8px; border: 1px solid #4b554d; border-radius: 7px; background: #252c27; }
+.gallery-base-card.category-heal { border-color: #3e704c; }
+.gallery-base-card.category-attack { border-color: #7a4642; }
+.gallery-base-card span { color: var(--green); }
+.gallery-base-card strong { color: #dfe5dc; font-size: 10px; }
+.gallery-mini-card,.gallery-base-card { cursor: pointer; text-align: left; font: inherit; }
+.gallery-mini-card:hover,.gallery-base-card:hover { border-color: var(--green); filter: brightness(1.08); }
+.card-detail-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 22px; background: #080b09d9; backdrop-filter: blur(8px); }
+.card-detail-modal { position: relative; width: min(760px,94vw); max-height: calc(100dvh - 44px); overflow: auto; padding: 28px; border: 1px solid #4b5a4c; border-radius: 16px; background: #171c18; box-shadow: 0 30px 100px #000c; }
+.card-detail-modal.category-defense { border-color: #a99c82; }
+.card-detail-layout { display: grid; grid-template-columns: minmax(220px,310px) minmax(0,1fr); gap: 28px; align-items: center; }
+.card-detail-face { width: 100%; height: auto; aspect-ratio: 5/7; }
+.card-detail-face .game-card-art { height: 58%; min-height: 58%; flex-basis: 58%; margin-bottom: 12px; }
+.card-detail-face .game-card-info { height: 42px; min-height: 42px; flex-basis: 42px; }
+.card-detail-face .game-card-info h3 { font-size: 20px; }
+.card-detail-placeholder { display: grid; width: 100%; height: 100%; place-items: center; color: var(--green); font-size: 72px; }
+.card-detail-info h2 { margin: 8px 0 18px; color: #eff3ea; font: 800 30px "Manrope",sans-serif; }
+.card-detail-description { margin-top: 12px; padding-top: 11px; border-top: 1px solid #343e36; }
+.card-detail-description > span { color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.card-detail-description p { margin-top: 5px; color: #d2dbd0; font-size: 13px; line-height: 1.5; }
+.card-detail-description ul { margin: 6px 0 0; padding-left: 18px; color: #d2dbd0; font-size: 13px; line-height: 1.5; }
+.card-detail-status { display: block; margin-top: 16px; color: var(--green); font-size: 12px; }
 .popover-header { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .popover-name { font-weight: 700; }
 .popover-type,.popover-label { color: var(--green); font-size: 9px; text-transform: uppercase; letter-spacing: .7px; }
@@ -223,6 +275,18 @@ h1,h2,p { margin: 0; }
   :root { --game-card-width: clamp(76px,10vw,100px); }
 }
 @media (max-width: 760px) {
+  .card-detail-backdrop { padding: 12px; }
+  .card-detail-modal { width: 100%; max-height: calc(100dvh - 24px); padding: 18px 14px; border-radius: 12px; }
+  .card-detail-layout { grid-template-columns: 1fr; gap: 12px; align-items: start; }
+  .card-detail-face { justify-self: center; width: min(150px,48vw); height: calc(min(150px,48vw) * 1.4); aspect-ratio: 5/7; min-height: 0; padding: 5px; border-radius: 9px; }
+  .card-detail-face .game-card-art { height: 56%; min-height: 56%; flex-basis: 56%; margin-bottom: 5px; }
+  .card-detail-face .game-card-info { height: 32px; min-height: 32px; flex-basis: 32px; }
+  .card-detail-face .game-card-info h3 { font-size: 10px; line-height: 12px; }
+  .card-detail-face .game-card-info p { font-size: 7px; }
+  .card-detail-info h2 { margin: 5px 0 10px; font-size: 18px; }
+  .card-detail-description { margin-top: 7px; padding-top: 7px; }
+  .card-detail-description p,.card-detail-description ul { font-size: 10px; line-height: 1.35; }
+  .card-detail-status { margin-top: 8px; font-size: 9px; }
   .header { height: 66px; padding: 0 4vw; }
   .turn-status { gap: 7px; font-size: 9px; }
   .round-number { margin-left: 3px; padding-left: 8px; }
@@ -428,4 +492,22 @@ h1,h2,p { margin: 0; }
 }
 @media (min-width: 761px) and (min-height: 650px) {
   .base-choice-panel { overflow: visible; }
+}
+@media (max-width: 760px) {
+  .level-select > .level-intro { align-items: flex-start; flex-direction: column; }
+  .gallery-screen { width: min(560px, calc(100% - 24px)); padding: 22px 0 32px; }
+  .gallery-intro { align-items: flex-start; flex-direction: column; margin-bottom: 16px; }
+  .gallery-intro h1 { font-size: 30px; }
+  .gallery-intro p { font-size: 12px; line-height: 1.45; }
+  .gallery-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .gallery-character { padding: 12px; }
+  .gallery-character-header { grid-template-columns: 64px minmax(0,1fr); }
+  .gallery-character-art { width: 64px; height: 64px; }
+  .gallery-character-header h2 { font-size: 18px; }
+  .gallery-card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+  .gallery-mini-card { min-height: 104px; padding: 5px; }
+  .gallery-mini-art { height: 44px; }
+  .gallery-mini-card strong { font-size: 8px; }
+  .gallery-mini-card small { font-size: 7px; }
+  .gallery-base-card { min-width: 82px; flex-basis: 82px; padding: 7px; }
 }

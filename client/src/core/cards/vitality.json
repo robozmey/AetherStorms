@@ -1,6 +1,7 @@
 {
   "id": "vitality",
   "name": "Живучесть",
+  "art": "art/cards/vitality.jpeg",
   "type": "skill",
   "category": "heal",
   "condition": { "none": true },
