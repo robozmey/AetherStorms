@@ -210,6 +210,10 @@ export function Hand() {
           <span className="eyebrow">ВАШИ КАРТЫ</span>
           <h2>Рука <span>{player.hand.length} / {player.handSize}</span></h2>
         </div>
+        <div className="hand-mobile-counts" aria-label="Сброс и колода">
+          <span>Сброс <strong>{player.discard.length}</strong></span>
+          <span>Колода <strong>{player.deck.length}</strong></span>
+        </div>
         <p>
           {playerTurn
             ? "Разыграйте карту или сбросьте её ради базового действия."
@@ -272,15 +276,16 @@ export function Hand() {
                   onClick={() => playSkillCard(cardId, index)}
                   tabIndex={controlMode === "gestures" ? -1 : undefined}
                 >
-                  {card.type === "skill" ? "Сыграть" : "Базовая карта"}
+                  {card.type === "skill" ? "Играть" : "База"}
                 </button>
                 <button
                   className="card-discard"
                   disabled={!canAct}
                   onClick={() => chooseBaseForCard(cardId, index)}
                   tabIndex={controlMode === "gestures" ? -1 : undefined}
+                  aria-label="Сбросить карту для базового действия"
                 >
-                  Сбросить → база
+                  Сброс
                 </button>
                 <div className="gesture-hints" aria-hidden="true">
                   <span className={gesturePreview?.index === index && gesturePreview.direction === "up" ? "active" : ""}>↑ Сыграть</span>

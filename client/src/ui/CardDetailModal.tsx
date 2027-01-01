@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { getCard } from "@/core/cards";
 import type { CardEffect } from "@/core/cards";
+import { CardFace } from "./CardFace";
 
 function describeEffect(effect: CardEffect) {
   if (effect.type === "damage") {
@@ -51,17 +52,7 @@ export function CardDetailModal({ cardId, onClose, playableLabel }: Props) {
       >
         <button className="modal-close" onClick={onClose} aria-label="Закрыть">×</button>
         <div className="card-detail-layout">
-          <article className={`card-detail-face game-card category-${card.category}`}>
-            <div className="game-card-art">
-              {card.art
-                ? <img src={card.art} alt={`${card.name} — иллюстрация`} />
-                : <span className="card-detail-placeholder">◇</span>}
-            </div>
-            <div className="game-card-info">
-              <h3>{card.name}</h3>
-              <p>{card.type === "skill" ? "Навык" : "Базовое действие"}</p>
-            </div>
-          </article>
+          <CardFace cardId={cardId} className="card-detail-face">{null}</CardFace>
           <div className="card-detail-info">
             <span className="eyebrow">{card.category === "dummy" ? "Пустышка" : "Карта"}</span>
             <h2 id="card-detail-title">{card.name}</h2>

@@ -1,8 +1,9 @@
-import { getCard } from "@/core/cards";
+import { getAllCards, type Card } from "@/core/cards";
 import { getAllCharacters, getAllUnits, type Character } from "@/core/characters";
 import { useGameStore } from "@/store/useGameStore";
 import { useState } from "react";
 import { CardDetailModal } from "./CardDetailModal";
+import { CardFace } from "./CardFace";
 
 const classNames = {
   tank: "Танк",
@@ -18,6 +19,28 @@ function countCards(cardIds: string[]) {
   const counts = new Map<string, number>();
   for (const cardId of cardIds) counts.set(cardId, (counts.get(cardId) ?? 0) + 1);
   return [...counts.entries()];
+}
+
+function GalleryCardView({
+  cardId,
+  badge,
+  onClick,
+}: {
+  cardId: string;
+  badge?: string;
+  onClick: () => void;
+}) {
+  return (
+    <CardFace
+      cardId={cardId}
+      className="gallery-card"
+      interactive
+      badge={badge}
+      onClick={onClick}
+    >
+      {null}
+    </CardFace>
+  );
 }
 
 function CharacterCard({ character }: { character: Character }) {
@@ -51,22 +74,13 @@ function CharacterCard({ character }: { character: Character }) {
           {deck.length === 0 ? (
             <p className="gallery-empty-deck">В колоде нет карт</p>
           ) : deck.map(([cardId, count]) => {
-            const card = getCard(cardId);
             return (
-              <button
-                type="button"
-                className={`gallery-mini-card category-${card.category}`}
+              <GalleryCardView
                 key={cardId}
+                cardId={cardId}
+                badge={count > 1 ? `×${count}` : undefined}
                 onClick={() => setPreviewCardId(cardId)}
-                aria-label={`Посмотреть карту ${card.name}`}
-              >
-                <div className="gallery-mini-art">
-                  {card.art && <img src={card.art} alt="" />}
-                  <span>{card.category === "attack" ? "⚔" : card.category === "heal" ? "+" : card.category === "defense" ? "⬡" : "◇"}</span>
-                </div>
-                <strong>{card.name}</strong>
-                <small>{count > 1 ? `× ${count}` : card.cost.type === "shuffleDummy" ? "Пустышка" : "Без цены"}</small>
-              </button>
+              />
             );
           })}
         </div>
@@ -74,20 +88,14 @@ function CharacterCard({ character }: { character: Character }) {
 
       <section className="gallery-base" aria-label={`Базовые действия ${character.name}`}>
         <h3>База <span>{character.base.length}</span></h3>
-        <div className="gallery-base-list">
+        <div className="gallery-card-grid">
           {character.base.map((cardId) => {
-            const card = getCard(cardId);
             return (
-              <button
-                type="button"
-                className={`gallery-base-card category-${card.category}`}
+              <GalleryCardView
                 key={cardId}
+                cardId={cardId}
                 onClick={() => setPreviewCardId(cardId)}
-                aria-label={`Посмотреть базовую карту ${card.name}`}
-              >
-                <span aria-hidden="true">{card.category === "heal" ? "+" : card.category === "attack" ? "⚔" : "↔"}</span>
-                <strong>{card.name}</strong>
-              </button>
+              />
             );
           })}
         </div>
@@ -99,24 +107,53 @@ function CharacterCard({ character }: { character: Character }) {
   );
 }
 
+function CardCatalog({ cards }: { cards: Card[] }) {
+  const [previewCardId, setPreviewCardId] = useState<string | null>(null);
+
+  return (
+    <>
+      <div className="gallery-catalog-grid" aria-label="Все карты">
+        {cards.map((card) => (
+          <GalleryCardView
+            cardId={card.id}
+            key={card.id}
+            onClick={() => setPreviewCardId(card.id)}
+          />
+        ))}
+      </div>
+      {previewCardId && (
+        <CardDetailModal cardId={previewCardId} onClose={() => setPreviewCardId(null)} />
+      )}
+    </>
+  );
+}
+
 export function Gallery() {
   const showLevelSelect = useGameStore((store) => store.showLevelSelect);
-  const [activeTab, setActiveTab] = useState<"characters" | "units">("characters");
+  const [activeTab, setActiveTab] = useState<"characters" | "units" | "cards">("characters");
   const characters = getAllCharacters();
   const units = getAllUnits();
+  const cards = getAllCards();
   const entries = activeTab === "characters" ? characters : units;
+
+  const title = activeTab === "characters"
+    ? "Галерея персонажей"
+    : activeTab === "units"
+      ? "Галерея юнитов"
+      : "Галерея карт";
+  const description = activeTab === "characters"
+    ? "Посмотрите все доступные персонажи, их колоды и базовые действия."
+    : activeTab === "units"
+      ? "Посмотрите юнитов, их колоды, базовые действия и перезарядку."
+      : "Все карты навыков и базовых действий. Нажмите на карту, чтобы открыть описание.";
 
   return (
     <main className="gallery-screen">
       <header className="gallery-intro">
         <div>
           <span className="eyebrow">АРХИВ ОТРЯДА</span>
-          <h1>{activeTab === "characters" ? "Галерея персонажей" : "Галерея юнитов"}</h1>
-          <p>
-            {activeTab === "characters"
-              ? "Посмотрите все доступные персонажи, их колоды и базовые действия."
-              : "Посмотрите юнитов, их колоды, базовые действия и перезарядку."}
-          </p>
+          <h1>{title}</h1>
+          <p>{description}</p>
         </div>
         <button className="quiet-button" onClick={showLevelSelect}>К выбору уровня</button>
       </header>
@@ -137,12 +174,24 @@ export function Gallery() {
         >
           Юниты <span>{units.length}</span>
         </button>
+        <button
+          type="button"
+          className={activeTab === "cards" ? "active" : ""}
+          aria-pressed={activeTab === "cards"}
+          onClick={() => setActiveTab("cards")}
+        >
+          Карты <span>{cards.length}</span>
+        </button>
       </nav>
-      <div className="gallery-grid">
-        {entries.map((character) => (
-          <CharacterCard character={character} key={character.id} />
-        ))}
-      </div>
+      {activeTab === "cards" ? (
+        <CardCatalog cards={cards} />
+      ) : (
+        <div className="gallery-grid">
+          {entries.map((character) => (
+            <CharacterCard character={character} key={character.id} />
+          ))}
+        </div>
+      )}
     </main>
   );
 }

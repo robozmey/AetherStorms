@@ -210,6 +210,10 @@ for (const data of cardData) {
   cardsById.set(data.id, data);
 }
 
+export function getAllCards(): Card[] {
+  return [...cardsById.values()];
+}
+
 export function getCard(cardId: string): Card {
   const card = cardsById.get(cardId);
   if (!card) {

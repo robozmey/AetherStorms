@@ -1,5 +1,6 @@
 import type {
   CSSProperties,
+  KeyboardEvent,
   MouseEventHandler,
   PointerEventHandler,
   ReactNode,
@@ -29,6 +30,8 @@ interface Props {
   onClickCapture?: MouseEventHandler<HTMLElement>;
   onClick?: MouseEventHandler<HTMLElement>;
   style?: CSSProperties;
+  interactive?: boolean;
+  badge?: string;
 }
 
 export function CardFace({
@@ -44,9 +47,12 @@ export function CardFace({
   onClickCapture,
   onClick,
   style,
+  interactive = false,
+  badge,
 }: Props) {
   const card = getCard(cardId);
   const visual = categoryVisuals[card.category];
+  const typeSummary = card.type === "skill" ? "Навык" : "Базовое действие";
   const effectSummary = card.effects.length === 0
     ? "Сбросьте, чтобы сыграть базовую карту"
     : card.effects.map((effect) => {
@@ -76,10 +82,20 @@ export function CardFace({
   const costSummary = card.cost.type === "shuffleDummy"
     ? "Цена: замешать пустышку в колоду"
     : "Без стоимости";
+  const activateWithKeyboard = interactive
+    ? (event: KeyboardEvent<HTMLElement>) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.currentTarget.click();
+      }
+    : undefined;
 
   return (
     <article
       className={`game-card category-${card.category} ${className}`}
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? `Открыть карту ${card.name}` : undefined}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onPointerDown={onPointerDown}
@@ -88,28 +104,32 @@ export function CardFace({
       onPointerCancel={onPointerCancel}
       onClickCapture={onClickCapture}
       onClick={onClick}
+      onKeyDown={activateWithKeyboard}
       style={style}
     >
-      <div
-        className="game-card-art"
-        role={card.art ? undefined : "img"}
-        aria-label={card.art ? undefined : `Место для арта · ${visual.label}`}
-      >
-        {card.art && (
-          <img
-            src={card.art}
-            alt={`${card.name} — иллюстрация`}
-            draggable={false}
-            onDragStart={(event) => event.preventDefault()}
-          />
-        )}
-        <span className="game-card-category-icon" aria-hidden="true">{visual.icon}</span>
+      <div className="game-card-frame">
+        <div
+          className="game-card-art"
+          role={card.art ? undefined : "img"}
+          aria-label={card.art ? undefined : `Место для арта · ${visual.label}`}
+        >
+          {card.art && (
+            <img
+              src={card.art}
+              alt={`${card.name} — иллюстрация`}
+              draggable={false}
+              onDragStart={(event) => event.preventDefault()}
+            />
+          )}
+          <span className="game-card-category-icon" aria-hidden="true">{visual.icon}</span>
+          {badge && <span className="game-card-badge">{badge}</span>}
+        </div>
+        <div className="game-card-info">
+          <h3>{card.name}</h3>
+          <p>{typeSummary} · {effectSummary} · {costSummary}</p>
+        </div>
+        <div className="game-card-actions">{children}</div>
       </div>
-      <div className="game-card-info">
-        <h3>{card.name}</h3>
-        <p>{effectSummary} · {costSummary}</p>
-      </div>
-      <div className="game-card-actions">{children}</div>
     </article>
   );
 }
