@@ -1,0 +1,16 @@
+{
+  "id": "angel",
+  "name": "Ангел",
+  "class": "healer",
+  "maxHp": 20,
+  "art": "art/characters/angel.png",
+  "spriteHeight": 4,
+  "handSize": 4,
+  "deck": [
+    "heal_skill", "mass_heal", "vitality",
+    "heal_skill", "mass_heal", "vitality",
+    "heal_skill", "mass_heal", "vitality",
+    "heal_skill", "mass_heal", "vitality"
+  ],
+  "base": ["heal"]
+}

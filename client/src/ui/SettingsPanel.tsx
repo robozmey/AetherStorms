@@ -1,5 +1,4 @@
 import {
-  DEFAULT_SPRITE_HEIGHT,
   SPRITE_HEIGHT_MAX,
   SPRITE_HEIGHT_MIN,
   useGameStore,
@@ -92,17 +91,17 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
             </label>
           </div>
           <label className="sprite-height-setting">
-            <span>Высота персонажей <strong>{spriteHeight} px</strong></span>
+            <span>Высота по умолчанию <strong>{spriteHeight} px</strong></span>
             <input
               type="range"
               min={SPRITE_HEIGHT_MIN}
               max={SPRITE_HEIGHT_MAX}
               step={2}
               value={spriteHeight}
-              aria-label="Высота спрайтов"
+              aria-label="Высота по умолчанию"
               onChange={(event) => setSpriteHeight(Number(event.currentTarget.value))}
             />
-            <small>Стандартная высота — {DEFAULT_SPRITE_HEIGHT} px; ширина подстраивается по исходному арту.</small>
+            <small>Масштаб 2 у персонажа соответствует этой высоте; ширина сохраняет пропорции арта.</small>
           </label>
         </div>
         <button className="quiet-button settings-done" onClick={onClose}>Готово</button>

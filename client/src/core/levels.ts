@@ -164,6 +164,20 @@ export const levels: LevelDefinition[] = [
       },
     ],
   },
+  {
+    id: "angel-sanctuary",
+    number: 7,
+    name: "Святилище ангела",
+    region: "Небеса",
+    description: "Ангел защищает святилище, восстанавливая собственные силы.",
+    objective: "Победить ангела",
+    difficulty: "Средний",
+    stages: [{
+      enemies: [
+        { id: "angel", characterId: "angel", row: "vanguard" },
+      ],
+    }],
+  },
 ];
 
 export function getLevel(levelId: string): LevelDefinition {

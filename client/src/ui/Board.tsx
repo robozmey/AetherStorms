@@ -46,7 +46,7 @@ interface AttackBeam {
 export function Board() {
   const state = useGameStore((store) => store.state);
   const boardView = useGameStore((store) => store.boardView);
-  const spriteHeight = useGameStore((store) => store.spriteHeight);
+  const defaultSpriteHeight = useGameStore((store) => store.spriteHeight);
   const selectingTargetFor = useGameStore((store) => store.selectingTargetFor);
   const pendingPlay = useGameStore((store) => store.pendingPlay);
   const pendingTargets = useGameStore((store) => store.pendingTargets);
@@ -115,6 +115,7 @@ export function Board() {
               .filter((unit) => activeUnitIds.has(unit.id) && unit.side === lane.side && unit.row === lane.row)
               .map((unit) => {
                 const character = getCharacter(unit.characterId);
+                const spriteHeight = (defaultSpriteHeight * character.spriteHeight) / 2;
                 const isTarget = legalTargets.includes(unit.id);
                 const isActive = unit.id === activeId;
                 const isPlayer = unit.kind === "player";

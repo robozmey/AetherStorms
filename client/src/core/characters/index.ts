@@ -1,4 +1,5 @@
 import guardian from "./guardian.json";
+import angel from "./angel.json";
 import isabelle from "./isabelle.json";
 import megumin from "./megumin.json";
 import medic from "./medic.json";
@@ -24,6 +25,7 @@ export interface Character {
   class: UnitClass;
   maxHp: number;
   art: string | null;
+  spriteHeight: number;
   deck: CardId[];
   base: CardId[];
   handSize: number;
@@ -51,6 +53,7 @@ const characterData: unknown[] = [
   shooter,
   strelok,
   tank,
+  angel,
 ];
 const unitData: unknown[] = [
   goblinArcher,
@@ -81,6 +84,11 @@ function isCharacter(value: unknown): value is Character {
     typeof value.maxHp === "number" &&
     value.maxHp > 0 &&
     (value.art === undefined || value.art === null || typeof value.art === "string") &&
+    (value.spriteHeight === undefined || (
+      typeof value.spriteHeight === "number" &&
+      Number.isFinite(value.spriteHeight) &&
+      value.spriteHeight > 0
+    )) &&
     isStringArray(value.deck) &&
     value.deck.length <= 15 &&
     isStringArray(value.base)
@@ -95,6 +103,7 @@ for (const data of characterData) {
     throw new Error("Invalid character data");
   }
   data.kind = "character";
+  data.spriteHeight = typeof data.spriteHeight === "number" ? data.spriteHeight : 2;
   data.handSize = typeof data.handSize === "number" ? data.handSize : 4;
   data.deckCooldown = 0;
   data.startArmor = 0;
@@ -120,6 +129,7 @@ for (const data of unitData) {
     throw new Error("Invalid unit data");
   }
   data.kind = "unit";
+  data.spriteHeight = typeof data.spriteHeight === "number" ? data.spriteHeight : 2;
   data.art = typeof data.art === "string" ? data.art : null;
   data.handSize = typeof data.handSize === "number" ? data.handSize : 0;
   data.deckCooldown = typeof data.deckCooldown === "number" ? data.deckCooldown : 0;
