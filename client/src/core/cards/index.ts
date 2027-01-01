@@ -1,7 +1,10 @@
 import angryStrike from "./angry_strike.json";
 import beatTheFallen from "./beat_the_fallen.json";
+import cleave from "./cleave.json";
+import dash from "./dash.json";
 import doubleShot from "./double_shot.json";
 import dummy from "./dummy.json";
+import finisher from "./finisher.json";
 import heal from "./heal.json";
 import healSkill from "./heal_skill.json";
 import ekusuPuroooJon from "./ekusu_purooo_jon.json";
@@ -9,11 +12,13 @@ import jointStrike from "./joint_strike.json";
 import magicArmor from "./magic_armor.json";
 import massHeal from "./mass_heal.json";
 import meleeStrike from "./melee_strike.json";
+import piercingShot from "./piercing_shot.json";
 import ram from "./ram.json";
 import rangedShot from "./ranged_shot.json";
 import reposition from "./reposition.json";
 import sniperShot from "./sniper_shot.json";
 import stunningStrike from "./stunning_strike.json";
+import vitality from "./vitality.json";
 
 export type CardCondition =
   | { none: true }
@@ -36,13 +41,16 @@ export type CardEffect =
       type: "damage";
       amount: number;
       damageType?: "melee" | "ranged";
-      target: TargetSlot | "all";
+      target: TargetSlot | "all" | "allEnemies";
+      ignoreArmor?: boolean;
+      targetHpLessThan?: number;
       status?: { id: "stun"; duration: number };
       requiresStatus?: "stun";
     }
-  | { type: "move"; row: "vanguard" | "rear"; target: TargetSlot | "self" }
-  | { type: "heal"; amount: number; target: TargetSlot | "allies" }
+  | { type: "move"; row: "vanguard" | "rear" | "toggle"; target: TargetSlot | "self" }
+  | { type: "heal"; amount: number; target: TargetSlot | "allies" | "self" }
   | { type: "armor"; amount: number; target: TargetSlot }
+  | { type: "buffMaxHp"; amount: number; target: "self" }
   | { type: "reposition"; target: TargetSlot };
 
 export interface Card {
@@ -53,15 +61,18 @@ export interface Card {
   category: CardCategory;
   isUltimate?: boolean;
   condition: CardCondition;
-  cost: { type: "none" };
+  cost: { type: "none" } | { type: "shuffleDummy" };
   effects: CardEffect[];
 }
 
 const cardData: unknown[] = [
   angryStrike,
   beatTheFallen,
+  cleave,
+  dash,
   doubleShot,
   dummy,
+  finisher,
   heal,
   healSkill,
   ekusuPuroooJon,
@@ -69,11 +80,13 @@ const cardData: unknown[] = [
   magicArmor,
   massHeal,
   meleeStrike,
+  piercingShot,
   ram,
   rangedShot,
   reposition,
   sniperShot,
   stunningStrike,
+  vitality,
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -100,9 +113,12 @@ function isCardEffect(value: unknown): value is CardEffect {
   if (value.type === "reposition") return isTargetSlot(value.target);
   if (value.type === "move") {
     return (value.target === "self" || isTargetSlot(value.target)) &&
-      (value.row === "vanguard" || value.row === "rear");
+      (value.row === "vanguard" || value.row === "rear" || value.row === "toggle");
   }
-  if (value.type === "heal" && value.target === "allies") {
+  if (value.type === "buffMaxHp") {
+    return value.target === "self" && typeof value.amount === "number" && value.amount > 0;
+  }
+  if (value.type === "heal" && (value.target === "allies" || value.target === "self")) {
     return typeof value.amount === "number" && value.amount > 0;
   }
   if (value.type === "damage") {
@@ -112,6 +128,11 @@ function isCardEffect(value: unknown): value is CardEffect {
         value.damageType === undefined &&
         value.status === undefined &&
         value.requiresStatus === undefined;
+    }
+    if (value.target === "allEnemies") {
+      return typeof value.amount === "number" &&
+        value.amount > 0 &&
+        (value.damageType === "melee" || value.damageType === "ranged");
     }
     if (!isTargetSlot(value.target) || typeof value.amount !== "number" || value.amount <= 0) {
       return false;
@@ -124,6 +145,11 @@ function isCardEffect(value: unknown): value is CardEffect {
         value.status.duration > 0);
     return validStatus &&
       (value.requiresStatus === undefined || value.requiresStatus === "stun") &&
+      (value.ignoreArmor === undefined || typeof value.ignoreArmor === "boolean") &&
+      (value.targetHpLessThan === undefined || (
+        typeof value.targetHpLessThan === "number" &&
+        value.targetHpLessThan > 0
+      )) &&
       (value.damageType === "melee" || value.damageType === "ranged");
   }
   if (!isTargetSlot(value.target) || typeof value.amount !== "number" || value.amount <= 0) {
@@ -148,7 +174,7 @@ function isCard(value: unknown): value is Card {
     (value.isUltimate === undefined || typeof value.isUltimate === "boolean") &&
     isCardCondition(value.condition) &&
     isRecord(value.cost) &&
-    value.cost.type === "none" &&
+    (value.cost.type === "none" || value.cost.type === "shuffleDummy") &&
     Array.isArray(value.effects) &&
     value.effects.every(isCardEffect)
   );

@@ -4,6 +4,6 @@
   "class": "support",
   "maxHp": 16,
   "art": "art/characters/isabelle.jpeg",
-  "deck": ["mass_heal", "heal_skill", "magic_armor", "reposition", "mass_heal", "heal_skill", "dummy", "joint_strike", "magic_armor", "heal_skill", "mass_heal", "dummy"],
-  "base": ["melee_strike", "ranged_shot", "heal"]
+  "deck": ["mass_heal", "heal_skill", "magic_armor", "reposition", "vitality", "heal_skill", "dummy", "joint_strike", "magic_armor", "heal_skill", "mass_heal", "finisher"],
+  "base": ["melee_strike", "ranged_shot", "heal", "dash"]
 }

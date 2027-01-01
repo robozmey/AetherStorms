@@ -1,0 +1,12 @@
+{
+  "id": "vitality",
+  "name": "Живучесть",
+  "type": "skill",
+  "category": "heal",
+  "condition": { "none": true },
+  "cost": { "type": "shuffleDummy" },
+  "effects": [
+    { "type": "buffMaxHp", "amount": 5, "target": "self" },
+    { "type": "heal", "amount": 5, "target": "self" }
+  ]
+}

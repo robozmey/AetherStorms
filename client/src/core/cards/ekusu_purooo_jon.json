@@ -4,7 +4,7 @@
   "type": "skill",
   "category": "attack",
   "condition": { "none": true },
-  "cost": { "type": "none" },
+  "cost": { "type": "shuffleDummy" },
   "effects": [
     {
       "type": "damage",

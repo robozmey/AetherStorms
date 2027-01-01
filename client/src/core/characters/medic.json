@@ -4,6 +4,6 @@
   "class": "healer",
   "maxHp": 15,
   "art": "art/characters/medic.jpg",
-  "deck": ["mass_heal", "heal_skill", "beat_the_fallen", "joint_strike", "mass_heal", "dummy", "heal_skill", "magic_armor", "dummy", "heal_skill", "mass_heal", "dummy"],
-  "base": ["melee_strike", "ranged_shot", "heal"]
+  "deck": ["mass_heal", "heal_skill", "beat_the_fallen", "joint_strike", "vitality", "dummy", "heal_skill", "magic_armor", "dummy", "heal_skill", "mass_heal", "cleave"],
+  "base": ["melee_strike", "ranged_shot", "heal", "dash"]
 }

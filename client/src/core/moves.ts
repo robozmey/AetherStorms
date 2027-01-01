@@ -45,6 +45,10 @@ export function takeAction(
     unit.hand.splice(unit.hand.indexOf(card.id), 1);
     if (card.type === "skill" && card.isUltimate) unit.exile.push(card.id);
     else unit.discard.push(card.id);
+    if (card.cost.type === "shuffleDummy") {
+      unit.deck.push("dummy");
+      unit.deck = shuffleCards(unit.deck);
+    }
   } else {
     unit.hand.splice(unit.hand.indexOf(action.discardCardId), 1);
     unit.discard.push(action.discardCardId);
@@ -52,6 +56,14 @@ export function takeAction(
 
   const loggedEffects: CombatLogEntry["effects"] = [];
   card.effects.forEach((effect) => {
+    if (effect.target === "allEnemies") {
+      for (const target of Object.values(state.units)) {
+        if (target.side !== unit.side && target.hp > 0 && target.row === "vanguard") {
+          loggedEffects.push(applyEffect(state, unit, target.id, effect));
+        }
+      }
+      return;
+    }
     if (effect.target === "allies") {
       for (const target of Object.values(state.units)) {
         if (target.side === unit.side && target.hp > 0) {
@@ -115,10 +127,13 @@ function applyEffect(
 ): CombatLogEntry["effects"][number] {
   const target = state.units[targetId];
   if (effect.type === "move") {
-    const movement = target.row === effect.row
+    const nextRow = effect.row === "toggle"
+      ? (target.row === "vanguard" ? "rear" : "vanguard")
+      : effect.row;
+    const movement = target.row === nextRow
       ? []
-      : [{ unitId: target.id, from: target.row, to: effect.row }];
-    target.row = effect.row;
+      : [{ unitId: target.id, from: target.row, to: nextRow }];
+    target.row = nextRow;
     return {
       targetId,
       type: "reposition",
@@ -159,9 +174,22 @@ function applyEffect(
       armorChange: effect.amount,
     };
   }
+  if (effect.type === "buffMaxHp") {
+    target.maxHp += effect.amount;
+    target.hp += effect.amount;
+    return {
+      targetId,
+      type: "heal",
+      amount: effect.amount,
+      hpChange: effect.amount,
+      armorChange: 0,
+    };
+  }
   if (effect.type === "damage") {
-    const absorbed = Math.min(target.armor, effect.amount);
-    target.armor -= absorbed;
+    const absorbed = effect.ignoreArmor
+      ? 0
+      : Math.min(target.armor, effect.amount);
+    if (!effect.ignoreArmor) target.armor -= absorbed;
     const hpDamage = Math.min(target.hp, effect.amount - absorbed);
     target.hp -= hpDamage;
     const statusApplied = effect.type === "damage" && effect.status && target.hp > 0
@@ -262,14 +290,14 @@ export function passTurn(state: GameState) {
 export function drawCard(unit: Unit) {
   if (unit.hand.length >= 4) return;
   if (unit.deck.length === 0 && unit.discard.length > 0) {
-    unit.deck = shuffle(unit.discard);
+    unit.deck = shuffleCards(unit.discard);
     unit.discard = [];
   }
   const card = unit.deck.pop();
   if (card) unit.hand.push(card);
 }
 
-function shuffle(cards: string[]) {
+export function shuffleCards(cards: string[]) {
   const shuffled = [...cards];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));

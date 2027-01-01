@@ -4,6 +4,6 @@
   "class": "shooter",
   "maxHp": 10,
   "art": "art/characters/player_shooter.jpeg",
-  "deck": ["double_shot", "sniper_shot", "stunning_strike", "beat_the_fallen", "joint_strike", "angry_strike", "double_shot", "dummy", "sniper_shot", "magic_armor", "reposition", "dummy"],
-  "base": ["melee_strike", "ranged_shot", "heal"]
+  "deck": ["double_shot", "piercing_shot", "stunning_strike", "finisher", "joint_strike", "angry_strike", "double_shot", "dummy", "sniper_shot", "magic_armor", "reposition", "vitality"],
+  "base": ["melee_strike", "ranged_shot", "heal", "dash"]
 }

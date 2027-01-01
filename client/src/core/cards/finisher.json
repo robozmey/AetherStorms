@@ -1,0 +1,11 @@
+{
+  "id": "finisher",
+  "name": "Добивающий удар",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "position": { "row": "vanguard" } },
+  "cost": { "type": "shuffleDummy" },
+  "effects": [
+    { "type": "damage", "amount": 8, "damageType": "melee", "target": "chosen1", "targetHpLessThan": 5 }
+  ]
+}

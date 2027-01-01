@@ -1,0 +1,11 @@
+{
+  "id": "cleave",
+  "name": "Круговой удар",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "position": { "row": "vanguard" } },
+  "cost": { "type": "shuffleDummy" },
+  "effects": [
+    { "type": "damage", "amount": 3, "damageType": "melee", "target": "allEnemies" }
+  ]
+}

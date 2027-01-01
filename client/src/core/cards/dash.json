@@ -1,0 +1,11 @@
+{
+  "id": "dash",
+  "name": "Рывок",
+  "type": "base",
+  "category": "utility",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "move", "target": "self", "row": "toggle" }
+  ]
+}

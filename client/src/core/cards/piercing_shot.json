@@ -1,0 +1,11 @@
+{
+  "id": "piercing_shot",
+  "name": "Пробивающий выстрел",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "position": { "row": "rear" } },
+  "cost": { "type": "shuffleDummy" },
+  "effects": [
+    { "type": "damage", "amount": 5, "damageType": "ranged", "ignoreArmor": true, "target": "chosen1" }
+  ]
+}

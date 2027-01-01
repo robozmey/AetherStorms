@@ -33,7 +33,12 @@ export function getLegalTargets(
   source: Unit,
   effect: CardEffect,
 ): string[] {
-  if (effect.target === "self" || effect.target === "allies" || effect.target === "all") return [];
+  if (
+    effect.target === "self" ||
+    effect.target === "allies" ||
+    effect.target === "all" ||
+    effect.target === "allEnemies"
+  ) return [];
   return Object.values(state.units)
     .filter((target) => target.hp > 0)
     .filter((target) => {
@@ -49,6 +54,9 @@ export function getLegalTargets(
       if (target.side === source.side) return false;
       if (effect.type === "damage" && effect.requiresStatus === "stun") {
         return target.statuses.some((status) => status.id === "stun");
+      }
+      if (effect.type === "damage" && effect.targetHpLessThan !== undefined) {
+        if (target.hp >= effect.targetHpLessThan) return false;
       }
       if (effect.damageType !== "melee") return true;
 
@@ -67,6 +75,7 @@ export function getTargetSlots(effects: readonly CardEffect[]): TargetSlot[] {
       effect.target !== "self" &&
       effect.target !== "allies" &&
       effect.target !== "all" &&
+      effect.target !== "allEnemies" &&
       !slots.includes(effect.target)
     ) {
       slots.push(effect.target);

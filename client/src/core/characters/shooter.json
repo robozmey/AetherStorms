@@ -4,6 +4,6 @@
   "class": "shooter",
   "maxHp": 12,
   "art": "art/characters/enemy_shooter.jpeg",
-  "deck": ["sniper_shot", "double_shot", "dummy", "sniper_shot", "double_shot", "dummy", "magic_armor", "sniper_shot", "double_shot", "dummy", "double_shot", "dummy"],
-  "base": ["melee_strike", "ranged_shot"]
+  "deck": ["sniper_shot", "piercing_shot", "dummy", "sniper_shot", "double_shot", "finisher", "magic_armor", "piercing_shot", "double_shot", "vitality", "double_shot", "dummy"],
+  "base": ["melee_strike", "ranged_shot", "dash"]
 }

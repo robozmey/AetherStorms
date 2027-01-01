@@ -46,14 +46,17 @@ export function CardFace({
     ? "Сбросьте, чтобы сыграть базовую карту"
     : card.effects.map((effect) => {
         if (effect.type === "damage") {
-        if (effect.target === "all") return `${effect.amount} урона всем бойцам`;
+          if (effect.target === "all") return `${effect.amount} урона всем бойцам`;
+          if (effect.target === "allEnemies") return `${effect.amount} урона всем врагам в авангарде`;
+          if (effect.ignoreArmor) return `${effect.amount} урона, игнорирует броню`;
+          if (effect.targetHpLessThan !== undefined) return `${effect.amount} урона цели с HP ниже ${effect.targetHpLessThan}`;
           const status = effect.status ? ` · оглушение на ${effect.status.duration} ход` : "";
           const requirement = effect.requiresStatus ? " по оглушённой цели" : "";
           return `${effect.amount} урона${status}${requirement}`;
         }
         if (effect.type === "move") {
           return effect.target === "self"
-            ? `Переход в ${effect.row === "vanguard" ? "авангард" : "тыл"}`
+            ? effect.row === "toggle" ? "Перейти в другую линию" : `Переход в ${effect.row === "vanguard" ? "авангард" : "тыл"}`
             : `Перемещение цели в ${effect.row === "vanguard" ? "авангард" : "тыл"}`;
         }
         if (effect.type === "heal") {
@@ -62,8 +65,12 @@ export function CardFace({
             : `Лечение ${effect.amount}`;
         }
         if (effect.type === "armor") return `+${effect.amount} брони цели`;
+        if (effect.type === "buffMaxHp") return `+${effect.amount} к максимальному HP`;
         return "Смена линии или обмен местами со спутником";
       }).join(" · ");
+  const costSummary = card.cost.type === "shuffleDummy"
+    ? "Цена: замешать пустышку в колоду"
+    : "Без стоимости";
 
   return (
     <article
@@ -86,7 +93,7 @@ export function CardFace({
       </div>
       <div className="game-card-info">
         <h3>{card.name}</h3>
-        <p>{effectSummary}</p>
+        <p>{effectSummary} · {costSummary}</p>
       </div>
       <div className="game-card-actions">{children}</div>
     </article>

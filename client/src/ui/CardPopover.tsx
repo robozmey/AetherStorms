@@ -5,13 +5,18 @@ import type { CardEffect } from "../core/cards";
 function describeCardEffect(effect: CardEffect) {
     if (effect.type === "damage") {
         if (effect.target === "all") return `${effect.amount} урона всем бойцам`;
+        if (effect.target === "allEnemies") return `${effect.amount} урона всем врагам в авангарде`;
+        if (effect.ignoreArmor) return `Игнорирует броню: ${effect.amount} урона`;
+        if (effect.targetHpLessThan !== undefined) return `Добивающий удар: ${effect.amount} урона цели с HP ниже ${effect.targetHpLessThan}`;
         const status = effect.status ? ` · оглушение на ${effect.status.duration} ход` : "";
         const requirement = effect.requiresStatus ? " по оглушённой цели" : "";
         return `${effect.damageType === "melee" ? "Ближний удар" : "Дальний выстрел"}: ${effect.amount} урона${status}${requirement}`;
     }
     if (effect.type === "move") {
         return effect.target === "self"
-            ? `Переход в ${effect.row === "vanguard" ? "авангард" : "тыл"}`
+            ? effect.row === "toggle"
+              ? "Перейти в другую линию"
+              : `Переход в ${effect.row === "vanguard" ? "авангард" : "тыл"}`
             : `Перемещение цели в ${effect.row === "vanguard" ? "авангард" : "тыл"}`;
     }
     if (effect.type === "heal") {
@@ -20,6 +25,7 @@ function describeCardEffect(effect: CardEffect) {
             : `Лечение: ${effect.amount} ед.`;
     }
     if (effect.type === "armor") return `Даёт цели ${effect.amount} брони`;
+    if (effect.type === "buffMaxHp") return `Повышает максимальное HP на ${effect.amount}`;
     return "Меняет линию или меняется местами со спутником";
 }
 
@@ -53,7 +59,13 @@ export function CardPopover({ cardId, playable, reason, mobile = false }: Props)
 
         <div className="popover-section">
             <div className="popover-label">Цена</div>
-            <div>{card.isUltimate ? "Ульта — удаляется до конца боя" : "Без стоимости"}</div>
+            <div>
+              {card.isUltimate
+                ? "Ульта — удаляется до конца боя"
+                : card.cost.type === "shuffleDummy"
+                  ? "Замешать пустышку в колоду"
+                  : "Без стоимости"}
+            </div>
         </div>
 
         <div className="popover-section">
