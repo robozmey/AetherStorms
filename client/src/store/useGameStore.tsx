@@ -17,16 +17,34 @@ type PendingPlay =
   | { kind: "base"; cardId: CardId; discardCardId: CardId };
 
 export type ControlMode = "buttons" | "gestures";
+export type BoardView = "standard" | "sprites";
+export const SPRITE_HEIGHT_MIN = 60;
+export const SPRITE_HEIGHT_MAX = 240;
+export const DEFAULT_SPRITE_HEIGHT = 126;
 
 const BOT_ACTION_DELAY_MS = 750;
 let botGeneration = 0;
 const storedControlMode = typeof window === "undefined"
   ? null
   : window.localStorage.getItem("aether-storms-control-mode");
+const storedBoardView = typeof window === "undefined"
+  ? null
+  : window.localStorage.getItem("aether-storms-board-view");
+const storedSpriteHeight = typeof window === "undefined"
+  ? null
+  : Number(window.localStorage.getItem("aether-storms-sprite-height"));
+const initialSpriteHeight = storedSpriteHeight !== null
+  && Number.isInteger(storedSpriteHeight)
+  && storedSpriteHeight >= SPRITE_HEIGHT_MIN
+  && storedSpriteHeight <= SPRITE_HEIGHT_MAX
+  ? storedSpriteHeight
+  : DEFAULT_SPRITE_HEIGHT;
 
 interface GameStore {
   screen: "level-select" | "gallery" | "battle";
   controlMode: ControlMode;
+  boardView: BoardView;
+  spriteHeight: number;
   state: GameState;
   pendingPlay: PendingPlay | null;
   selectingTargetFor: TargetSlot | null;
@@ -44,6 +62,8 @@ interface GameStore {
   showLevelSelect: () => void;
   showGallery: () => void;
   setControlMode: (mode: ControlMode) => void;
+  setBoardView: (view: BoardView) => void;
+  setSpriteHeight: (height: number) => void;
 }
 
 function activeUnit(state: GameState) {
@@ -140,6 +160,8 @@ function prepareTargets(
 export const useGameStore = create<GameStore>((set, get) => ({
   screen: "level-select",
   controlMode: storedControlMode === "gestures" ? "gestures" : "buttons",
+  boardView: storedBoardView === "sprites" ? "sprites" : "standard",
+  spriteHeight: initialSpriteHeight,
   state: createInitialGame(levels[0].id),
   pendingPlay: null,
   selectingTargetFor: null,
@@ -270,5 +292,22 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setControlMode: (mode) => {
     window.localStorage.setItem("aether-storms-control-mode", mode);
     set({ controlMode: mode });
+  },
+
+  setBoardView: (view) => {
+    window.localStorage.setItem("aether-storms-board-view", view);
+    set({ boardView: view });
+  },
+
+  setSpriteHeight: (height) => {
+    if (
+      !Number.isInteger(height)
+      || height < SPRITE_HEIGHT_MIN
+      || height > SPRITE_HEIGHT_MAX
+    ) {
+      throw new RangeError(`Sprite height must be between ${SPRITE_HEIGHT_MIN} and ${SPRITE_HEIGHT_MAX}px`);
+    }
+    window.localStorage.setItem("aether-storms-sprite-height", String(height));
+    set({ spriteHeight: height });
   },
 }));

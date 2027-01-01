@@ -31,6 +31,10 @@ const classSymbols = {
   mage: "✧",
 };
 
+const statusIcons: Record<string, { icon: string; label: string }> = {
+  stun: { icon: "⚡", label: "Оглушение" },
+};
+
 interface AttackBeam {
   id: string;
   x1: number;
@@ -41,6 +45,8 @@ interface AttackBeam {
 
 export function Board() {
   const state = useGameStore((store) => store.state);
+  const boardView = useGameStore((store) => store.boardView);
+  const spriteHeight = useGameStore((store) => store.spriteHeight);
   const selectingTargetFor = useGameStore((store) => store.selectingTargetFor);
   const pendingPlay = useGameStore((store) => store.pendingPlay);
   const pendingTargets = useGameStore((store) => store.pendingTargets);
@@ -90,12 +96,19 @@ export function Board() {
     setAttackBeams({ width: fieldRect.width, height: fieldRect.height, beams });
     const timeout = window.setTimeout(() => setAttackBeams(null), 600);
     return () => window.clearTimeout(timeout);
-  }, [lastAction, state.log.length]);
+  }, [lastAction, state.log.length, boardView]);
 
   return (
-    <section className="battlefield" aria-label="Поле боя" ref={battlefieldRef}>
+    <section
+      className={`battlefield ${boardView === "sprites" ? "sprite-battlefield" : ""}`}
+      aria-label="Поле боя"
+      ref={battlefieldRef}
+    >
       {lanes.map((lane) => (
-        <div className={`battle-lane ${lane.side}`} key={`${lane.side}-${lane.row}`}>
+        <div
+          className={`battle-lane ${lane.side} ${boardView === "sprites" ? "sprite-lane" : ""}`}
+          key={`${lane.side}-${lane.row}`}
+        >
           <h2>{lane.label}</h2>
           <div className="unit-grid">
             {Object.values(state.units)
@@ -114,6 +127,14 @@ export function Board() {
                 const targetLabel = selectedTargetNumbers.length > 0
                   ? `ЦЕЛЬ ${selectedTargetNumbers.join(", ")} ✓${isTarget ? " · ЕЩЁ" : ""}`
                   : isTarget ? "ВЫБРАТЬ ЦЕЛЬ" : null;
+                const spriteAccessibilityLabel = boardView === "sprites"
+                  ? [
+                      unit.name,
+                      `${unit.hp} из ${unit.maxHp} здоровья`,
+                      `${unit.armor} брони`,
+                      ...unit.statuses.map((status) => statusIcons[status.id]?.label ?? status.id),
+                    ].join(", ")
+                  : undefined;
                 const wasAffected = lastAction?.effects.some((result) => result.targetId === unit.id) ?? false;
                 const tookDamage = lastAction?.effects.some(
                   (result) => result.targetId === unit.id && result.type === "damage",
@@ -121,11 +142,13 @@ export function Board() {
                 return (
                   <button
                     aria-current={isActive ? "true" : undefined}
+                    aria-label={spriteAccessibilityLabel}
                     data-unit-id={unit.id}
                     className={[
                       "unit-card",
                       unit.side,
                       isPlayer ? "player-unit" : "",
+                      boardView === "sprites" ? "sprite-unit" : "",
                       isActive ? "active-unit" : "",
                       isStunned ? "stunned-unit" : "",
                       wasAffected ? "impact-target" : "",
@@ -138,26 +161,73 @@ export function Board() {
                     key={unit.id}
                     onClick={() => selectTarget(unit.id)}
                   >
-                    <span className="unit-art" aria-hidden="true">
-                      {character.art
-                        ? <img src={character.art} alt="" />
-                        : <span>{classSymbols[unit.class]}</span>}
-                    </span>
-                    <span className="unit-role">
-                      {isPlayer ? "ВАШ ПЕРСОНАЖ" : unit.side === "team" ? "СОЮЗНИК" : "ПРОТИВНИК"}
-                    </span>
-                    <strong>{unit.name}{isPlayer && <span className="you-marker">ВЫ</span>}</strong>
-                    <span className="unit-class">
-                      {classNames[unit.class]}
-                      {isStunned && <span className="unit-status"> · ОГЛУШЁН</span>}
-                    </span>
-                    <span className="health-track">
-                      <span style={{ width: `${Math.max(0, (unit.hp / unit.maxHp) * 100)}%` }} />
-                    </span>
-                    <span className="unit-stats">
-                      <span>♥ {unit.hp}/{unit.maxHp}</span>
-                      <span>⬟ {unit.armor} броня</span>
-                    </span>
+                    {boardView === "sprites" ? (
+                      <>
+                        {character.art
+                          ? <img
+                              className="sprite-art-placeholder"
+                              src={character.art}
+                              alt=""
+                              aria-hidden="true"
+                              style={{ height: spriteHeight }}
+                            />
+                          : <span
+                              className="sprite-fallback-art"
+                              aria-hidden="true"
+                              style={{ height: spriteHeight, width: spriteHeight / 2 }}
+                            >
+                              {classSymbols[unit.class]}
+                            </span>}
+                        <span className="sprite-status-icons" aria-label="Статус-эффекты">
+                          {unit.statuses.map((status) => {
+                            const statusIcon = statusIcons[status.id] ?? { icon: "•", label: status.id };
+                            const duration = typeof status.duration === "number"
+                              ? `, ${status.duration} ход.`
+                              : "";
+                            return (
+                              <span
+                                aria-label={`${statusIcon.label}${duration}`}
+                                className="sprite-status-icon"
+                                key={status.id}
+                                title={`${statusIcon.label}${duration}`}
+                              >
+                                {statusIcon.icon}
+                              </span>
+                            );
+                          })}
+                        </span>
+                        <span className="sprite-health-track" aria-label={`Здоровье: ${unit.hp} из ${unit.maxHp}`}>
+                          <span
+                            className="sprite-health-fill"
+                            style={{ width: `${Math.max(0, (unit.hp / unit.maxHp) * 100)}%` }}
+                          />
+                          <span className="sprite-health-value">{unit.hp}/{unit.maxHp}</span>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="unit-art" aria-hidden="true">
+                          {character.art
+                            ? <img src={character.art} alt="" />
+                            : <span>{classSymbols[unit.class]}</span>}
+                        </span>
+                        <span className="unit-role">
+                          {isPlayer ? "ВАШ ПЕРСОНАЖ" : unit.side === "team" ? "СОЮЗНИК" : "ПРОТИВНИК"}
+                        </span>
+                        <strong>{unit.name}{isPlayer && <span className="you-marker">ВЫ</span>}</strong>
+                        <span className="unit-class">
+                          {classNames[unit.class]}
+                          {isStunned && <span className="unit-status"> · ОГЛУШЁН</span>}
+                        </span>
+                        <span className="health-track">
+                          <span style={{ width: `${Math.max(0, (unit.hp / unit.maxHp) * 100)}%` }} />
+                        </span>
+                        <span className="unit-stats">
+                          <span>♥ {unit.hp}/{unit.maxHp}</span>
+                          <span>⬟ {unit.armor} броня</span>
+                        </span>
+                      </>
+                    )}
                     {targetLabel && <span className="target-hint">{targetLabel}</span>}
                   </button>
                 );
