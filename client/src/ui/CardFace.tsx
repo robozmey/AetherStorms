@@ -1,4 +1,5 @@
 import type {
+  CSSProperties,
   MouseEventHandler,
   PointerEventHandler,
   ReactNode,
@@ -27,6 +28,7 @@ interface Props {
   onPointerCancel?: PointerEventHandler<HTMLElement>;
   onClickCapture?: MouseEventHandler<HTMLElement>;
   onClick?: MouseEventHandler<HTMLElement>;
+  style?: CSSProperties;
 }
 
 export function CardFace({
@@ -41,6 +43,7 @@ export function CardFace({
   onPointerCancel,
   onClickCapture,
   onClick,
+  style,
 }: Props) {
   const card = getCard(cardId);
   const visual = categoryVisuals[card.category];
@@ -85,13 +88,21 @@ export function CardFace({
       onPointerCancel={onPointerCancel}
       onClickCapture={onClickCapture}
       onClick={onClick}
+      style={style}
     >
       <div
         className="game-card-art"
         role={card.art ? undefined : "img"}
         aria-label={card.art ? undefined : `Место для арта · ${visual.label}`}
       >
-        {card.art && <img src={card.art} alt={`${card.name} — иллюстрация`} />}
+        {card.art && (
+          <img
+            src={card.art}
+            alt={`${card.name} — иллюстрация`}
+            draggable={false}
+            onDragStart={(event) => event.preventDefault()}
+          />
+        )}
         <span className="game-card-category-icon" aria-hidden="true">{visual.icon}</span>
       </div>
       <div className="game-card-info">

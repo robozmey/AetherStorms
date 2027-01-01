@@ -86,6 +86,7 @@ export function Hand() {
   const message = useGameStore((store) => store.message);
   const [hoveredCard, setHoveredCard] = useState<{ unitId: string; index: number } | null>(null);
   const [gesturePreview, setGesturePreview] = useState<{ index: number; direction: "up" | "down" } | null>(null);
+  const [gestureOffset, setGestureOffset] = useState<{ index: number; y: number } | null>(null);
   const [selectedHandIndex, setSelectedHandIndex] = useState<number | null>(null);
   const [detailCardId, setDetailCardId] = useState<CardId | null>(null);
   const activePress = useRef<CardPress | null>(null);
@@ -138,6 +139,7 @@ export function Hand() {
   const moveCardPress = (event: PointerEvent<HTMLElement>) => {
     const press = activePress.current;
     if (!press || press.pointerId !== event.pointerId) return;
+    if (controlMode === "gestures") event.preventDefault();
     const deltaX = event.clientX - press.startX;
     const deltaY = event.clientY - press.startY;
     if (Math.hypot(deltaX, deltaY) > 10 && !press.held) {
@@ -146,8 +148,10 @@ export function Hand() {
     }
     if (controlMode === "gestures" && Math.abs(deltaY) > 14 && Math.abs(deltaY) > Math.abs(deltaX)) {
       setGesturePreview({ index: press.index, direction: deltaY < 0 ? "up" : "down" });
+      setGestureOffset({ index: press.index, y: Math.max(-64, Math.min(64, deltaY)) });
     } else {
       setGesturePreview(null);
+      setGestureOffset(null);
     }
   };
 
@@ -168,6 +172,12 @@ export function Hand() {
     }
     activePress.current = null;
     setGesturePreview(null);
+    if (isSwipe) {
+      setGestureOffset({ index: press.index, y: deltaY < 0 ? -52 : 52 });
+      window.setTimeout(() => setGestureOffset(null), 180);
+    } else {
+      setGestureOffset(null);
+    }
     if (press.held) setHoveredCard(null);
 
     if (!isSwipe) return;
@@ -182,6 +192,7 @@ export function Hand() {
     window.clearTimeout(press.timer);
     activePress.current = null;
     setGesturePreview(null);
+    setGestureOffset(null);
     if (press.held) setHoveredCard(null);
   };
 
@@ -249,6 +260,11 @@ export function Hand() {
                   if ((event.target as HTMLElement).closest("button")) return;
                   setDetailCardId(cardId);
                 }}
+                style={
+                  gestureOffset?.index === index
+                    ? { transform: `translateY(${gestureOffset.y}px) rotate(${gestureOffset.y * 0.04}deg)`, transition: "transform .08s ease-out" }
+                    : undefined
+                }
               >
                 <button
                   className="card-play"

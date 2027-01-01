@@ -201,6 +201,10 @@ h1,h2,p { margin: 0; }
 .controls-gestures .hand-card:hover .gesture-hints,.controls-gestures .hand-card:focus-within .gesture-hints { display: flex; }
 .controls-gestures .hand-card .card-play,.controls-gestures .hand-card .card-discard { display: none; }
 .controls-gestures .hand-card { cursor: grab; }
+.controls-gestures .hand-card.card-draw { animation: none; }
+.controls-gestures .hand-card { position: relative; z-index: 3; transform-origin: 50% 50%; will-change: transform; }
+.controls-gestures .hand-card img { pointer-events: none; -webkit-user-drag: none; user-drag: none; }
+.controls-gestures .hand-card,.controls-gestures .hand-card * { user-select: none; -webkit-user-select: none; }
 .controls-gestures .hand-card.swiping-up,.controls-gestures .hand-card.swiping-down { cursor: grabbing; }
 .settings-panel { width: min(520px, 94vw); }
 .control-mode-options { display: grid; gap: 10px; margin-top: 20px; }
