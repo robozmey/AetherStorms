@@ -5,6 +5,30 @@ import type { Action, GameState, TargetSelection, Unit } from "./types";
 export function chooseMove(state: GameState, unit: Unit): Action | null {
   if (unit.statuses.some((status) => status.id === "stun")) return null;
 
+  if (unit.kind === "unit") {
+    if (unit.deckCooldownRemaining <= 0 && unit.deck.length > 0) {
+      const cardId = unit.deck[unit.deck.length - 1];
+      const card = getCard(cardId);
+      if (card.type === "skill" && card.effects.length > 0 && canPlayCard(state, unit, card).ok) {
+        const targets = chooseTargets(state, unit, card.effects);
+        if (targets) return { kind: "skill", cardId, targets };
+      }
+    }
+    const discardCardId = unit.hand[0];
+    for (const baseCardId of unit.base) {
+      const card = getCard(baseCardId);
+      if (!canPlayCard(state, unit, card).ok) continue;
+      const targets = chooseTargets(state, unit, card.effects);
+      if (targets) return {
+        kind: "base",
+        ...(discardCardId ? { discardCardId } : {}),
+        baseCardId,
+        targets,
+      };
+    }
+    return null;
+  }
+
   for (const cardId of unit.hand) {
     const card = getCard(cardId);
     if (card.type !== "skill" || card.effects.length === 0 || !canPlayCard(state, unit, card).ok) continue;

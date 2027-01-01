@@ -1,0 +1,13 @@
+{
+  "id": "goblin_chief",
+  "name": "Гоблин-вождь",
+  "kind": "unit",
+  "class": "warrior",
+  "maxHp": 18,
+  "startArmor": 1,
+  "base": ["melee_strike", "block"],
+  "deck": ["stunning_blow", "cleave"],
+  "deckCooldown": 3,
+  "handSize": 0,
+  "tags": ["goblin", "chief"]
+}

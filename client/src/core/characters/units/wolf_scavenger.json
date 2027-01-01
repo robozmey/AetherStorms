@@ -1,0 +1,13 @@
+{
+  "id": "wolf_scavenger",
+  "name": "Волк-падальщик",
+  "kind": "unit",
+  "class": "shooter",
+  "maxHp": 5,
+  "startArmor": 0,
+  "base": ["ranged_shot"],
+  "deck": [],
+  "deckCooldown": 0,
+  "handSize": 0,
+  "tags": ["wolf"]
+}

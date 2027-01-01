@@ -1,0 +1,11 @@
+{
+  "id": "cover",
+  "name": "Прикрытие",
+  "type": "base",
+  "category": "defense",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "armor", "amount": 5, "target": "chosen1" }
+  ]
+}

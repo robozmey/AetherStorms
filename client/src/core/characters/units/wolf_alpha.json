@@ -1,0 +1,13 @@
+{
+  "id": "wolf_alpha",
+  "name": "Волк-вожак",
+  "kind": "unit",
+  "class": "warrior",
+  "maxHp": 14,
+  "startArmor": 1,
+  "base": ["melee_strike", "block"],
+  "deck": ["pack_howl", "savage_bite"],
+  "deckCooldown": 3,
+  "handSize": 0,
+  "tags": ["wolf", "alpha"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "block",
+  "name": "Блок",
+  "type": "base",
+  "category": "defense",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "armor", "amount": 4, "target": "chosen1" }
+  ]
+}

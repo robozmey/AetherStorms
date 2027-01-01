@@ -1,6 +1,8 @@
 import angryStrike from "./angry_strike.json";
 import beatTheFallen from "./beat_the_fallen.json";
+import block from "./block.json";
 import cleave from "./cleave.json";
+import cover from "./cover.json";
 import dash from "./dash.json";
 import doubleShot from "./double_shot.json";
 import dummy from "./dummy.json";
@@ -12,11 +14,16 @@ import jointStrike from "./joint_strike.json";
 import magicArmor from "./magic_armor.json";
 import massHeal from "./mass_heal.json";
 import meleeStrike from "./melee_strike.json";
+import packHowl from "./pack_howl.json";
 import piercingShot from "./piercing_shot.json";
 import ram from "./ram.json";
 import rangedShot from "./ranged_shot.json";
 import reposition from "./reposition.json";
+import savageBite from "./savage_bite.json";
+import smallBite from "./small_bite.json";
 import sniperShot from "./sniper_shot.json";
+import steelSkin from "./steel_skin.json";
+import stunningBlow from "./stunning_blow.json";
 import stunningStrike from "./stunning_strike.json";
 import vitality from "./vitality.json";
 
@@ -49,7 +56,7 @@ export type CardEffect =
     }
   | { type: "move"; row: "vanguard" | "rear" | "toggle"; target: TargetSlot | "self" }
   | { type: "heal"; amount: number; target: TargetSlot | "allies" | "self" }
-  | { type: "armor"; amount: number; target: TargetSlot }
+  | { type: "armor"; amount: number; target: TargetSlot | "self" }
   | { type: "buffMaxHp"; amount: number; target: "self" }
   | { type: "reposition"; target: TargetSlot };
 
@@ -68,7 +75,9 @@ export interface Card {
 const cardData: unknown[] = [
   angryStrike,
   beatTheFallen,
+  block,
   cleave,
+  cover,
   dash,
   doubleShot,
   dummy,
@@ -80,11 +89,16 @@ const cardData: unknown[] = [
   magicArmor,
   massHeal,
   meleeStrike,
+  packHowl,
   piercingShot,
   ram,
   rangedShot,
   reposition,
+  savageBite,
+  smallBite,
   sniperShot,
+  steelSkin,
+  stunningBlow,
   stunningStrike,
   vitality,
 ];
@@ -119,6 +133,10 @@ function isCardEffect(value: unknown): value is CardEffect {
     return value.target === "self" && typeof value.amount === "number" && value.amount > 0;
   }
   if (value.type === "heal" && (value.target === "allies" || value.target === "self")) {
+    return typeof value.amount === "number" && value.amount > 0;
+  }
+  if (value.type === "armor" &&
+      (value.target === "self" || isTargetSlot(value.target))) {
     return typeof value.amount === "number" && value.amount > 0;
   }
   if (value.type === "damage") {

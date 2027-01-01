@@ -1,7 +1,7 @@
 import type { GameState, Unit } from "./types";
 import { getCharacter } from "./characters";
 import { getLevel } from "./levels";
-import { drawCard } from "./moves";
+import { drawCard, shuffleCards } from "./moves";
 
 function createUnit(
   id: string,
@@ -11,23 +11,28 @@ function createUnit(
   row: Unit["row"],
 ): Unit {
   const character = getCharacter(characterId);
+  const deck = shuffleCards([...character.deck]);
   return {
     id,
     characterId: character.id,
     name: character.name,
     side,
-    kind,
+    kind: character.kind === "unit" ? "unit" : kind,
     class: character.class,
     hp: character.maxHp,
     maxHp: character.maxHp,
-    armor: 0,
+    armor: character.startArmor,
     row,
     hand: [],
-    deck: [...character.deck].reverse(),
+    deck,
     discard: [],
     exile: [],
     base: [...character.base],
     statuses: [],
+    handSize: character.handSize,
+    deckCooldown: character.deckCooldown,
+    deckCooldownRemaining: character.deckCooldown,
+    tags: [...character.tags],
   };
 }
 
@@ -56,7 +61,7 @@ export function createInitialGame(levelId: string): GameState {
   };
 
   for (const unit of units) {
-    for (let i = 0; i < 4; i += 1) drawCard(unit);
+    for (let i = 0; i < unit.handSize; i += 1) drawCard(unit);
   }
   return state;
 }

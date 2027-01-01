@@ -1,0 +1,11 @@
+{
+  "id": "savage_bite",
+  "name": "Дикий укус",
+  "type": "skill",
+  "category": "attack",
+  "condition": { "position": { "row": "vanguard" } },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "damage", "amount": 6, "damageType": "melee", "target": "chosen1" }
+  ]
+}

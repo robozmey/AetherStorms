@@ -4,6 +4,7 @@
   "class": "warrior",
   "maxHp": 20,
   "art": null,
+  "handSize": 4,
   "deck": ["ram", "magic_armor", "reposition", "stunning_strike", "cleave", "finisher", "joint_strike", "ram", "magic_armor", "reposition", "vitality", "dummy"],
   "base": ["melee_strike", "ranged_shot", "dash"]
 }

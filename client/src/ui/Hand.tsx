@@ -208,7 +208,7 @@ export function Hand() {
       <div className="section-heading">
         <div>
           <span className="eyebrow">ВАШИ КАРТЫ</span>
-          <h2>Рука <span>{player.hand.length} / 4</span></h2>
+          <h2>Рука <span>{player.hand.length} / {player.handSize}</span></h2>
         </div>
         <p>
           {playerTurn

@@ -1,0 +1,12 @@
+{
+  "id": "small_bite",
+  "name": "Малый укус",
+  "art": "art/cards/small_bite.jpg",
+  "type": "base",
+  "category": "attack",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "damage", "amount": 2, "damageType": "melee", "target": "chosen1"  }
+  ]
+}

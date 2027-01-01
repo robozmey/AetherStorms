@@ -1,0 +1,13 @@
+{
+  "id": "wolf",
+  "name": "Волк",
+  "kind": "unit",
+  "class": "warrior",
+  "maxHp": 8,
+  "startArmor": 0,
+  "base": ["melee_strike"],
+  "deck": ["pack_howl"],
+  "deckCooldown": 3,
+  "handSize": 0,
+  "tags": ["wolf"]
+}

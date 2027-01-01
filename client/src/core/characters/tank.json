@@ -4,6 +4,7 @@
   "class": "tank",
   "maxHp": 24,
   "art": "art/characters/tank.jpeg",
+  "handSize": 4,
   "deck": ["magic_armor", "ram", "cleave", "stunning_strike", "finisher", "angry_strike", "magic_armor", "ram", "vitality", "dummy", "joint_strike", "magic_armor"],
   "base": ["melee_strike", "ranged_shot", "dash"]
 }

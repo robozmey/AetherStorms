@@ -1,0 +1,11 @@
+{
+  "id": "pack_howl",
+  "name": "Вой стаи",
+  "type": "skill",
+  "category": "utility",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "armor", "amount": 2, "target": "self" }
+  ]
+}

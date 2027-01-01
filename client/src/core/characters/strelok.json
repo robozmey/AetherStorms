@@ -4,6 +4,7 @@
   "class": "shooter",
   "maxHp": 10,
   "art": "art/characters/player_shooter.jpeg",
+  "handSize": 4,
   "deck": ["double_shot", "piercing_shot", "stunning_strike", "finisher", "joint_strike", "angry_strike", "double_shot", "dummy", "sniper_shot", "magic_armor", "reposition", "vitality"],
   "base": ["melee_strike", "ranged_shot", "heal", "dash"]
 }

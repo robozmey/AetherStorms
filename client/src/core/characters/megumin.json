@@ -4,6 +4,7 @@
   "class": "mage",
   "maxHp": 10,
   "art": "art/characters/megumin.png",
+  "handSize": 4,
   "deck": ["ekusu_purooo_jon", "magic_armor", "mass_heal", "vitality", "finisher", "piercing_shot", "stunning_strike", "reposition", "dummy", "dummy", "magic_armor", "mass_heal"],
   "base": ["melee_strike", "ranged_shot", "dash"]
 }

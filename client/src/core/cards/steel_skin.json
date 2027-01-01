@@ -1,0 +1,11 @@
+{
+  "id": "steel_skin",
+  "name": "Стальная кожа",
+  "type": "skill",
+  "category": "defense",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "armor", "amount": 8, "target": "self" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "rat",
+  "name": "Крыса",
+  "kind": "unit",
+  "class": "warrior",
+  "maxHp": 6,
+  "base": ["small_bite"],
+  "deck": [],
+  "deckCooldown": 0,
+  "handSize": 0,
+  "tags": ["rat"]
+}

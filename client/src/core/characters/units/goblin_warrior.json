@@ -1,0 +1,13 @@
+{
+  "id": "goblin_warrior",
+  "name": "Гоблин-воин",
+  "kind": "unit",
+  "class": "warrior",
+  "maxHp": 12,
+  "startArmor": 0,
+  "base": ["melee_strike"],
+  "deck": ["stunning_blow"],
+  "deckCooldown": 3,
+  "handSize": 0,
+  "tags": ["goblin"]
+}

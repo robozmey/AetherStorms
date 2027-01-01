@@ -24,14 +24,21 @@ export function takeAction(
   const cardId = action.kind === "skill" ? action.cardId : action.baseCardId;
   const card = getCard(cardId);
   if (action.kind === "skill") {
-    if (card.type !== "skill" || !unit.hand.includes(card.id)) {
+    if (card.type !== "skill") {
+      return { ok: false, error: "Карты навыка нет в руке" };
+    }
+    if (unit.kind === "unit") {
+      if (unit.deck[unit.deck.length - 1] !== card.id) {
+        return { ok: false, error: "Карта юнитa ещё не готова" };
+      }
+    } else if (!unit.hand.includes(card.id)) {
       return { ok: false, error: "Карты навыка нет в руке" };
     }
   } else {
     if (card.type !== "base" || !unit.base.includes(card.id)) {
       return { ok: false, error: "Это базовое действие недоступно" };
     }
-    if (!unit.hand.includes(action.discardCardId)) {
+    if (unit.kind !== "unit" && (!action.discardCardId || !unit.hand.includes(action.discardCardId))) {
       return { ok: false, error: "Выберите карту из руки для сброса" };
     }
   }
@@ -42,16 +49,24 @@ export function takeAction(
   if (validation) return { ok: false, error: validation };
 
   if (action.kind === "skill") {
-    unit.hand.splice(unit.hand.indexOf(card.id), 1);
-    if (card.type === "skill" && card.isUltimate) unit.exile.push(card.id);
-    else unit.discard.push(card.id);
-    if (card.cost.type === "shuffleDummy") {
-      unit.deck.push("dummy");
-      unit.deck = shuffleCards(unit.deck);
+    if (unit.kind === "unit") {
+      unit.deck.pop();
+      unit.deckCooldownRemaining = unit.deckCooldown;
+      unit.discard.push(card.id);
+    } else {
+      unit.hand.splice(unit.hand.indexOf(card.id), 1);
+      if (card.type === "skill" && card.isUltimate) unit.exile.push(card.id);
+      else unit.discard.push(card.id);
+      if (card.cost.type === "shuffleDummy") {
+        unit.deck.push("dummy");
+        unit.deck = shuffleCards(unit.deck);
+      }
     }
   } else {
-    unit.hand.splice(unit.hand.indexOf(action.discardCardId), 1);
-    unit.discard.push(action.discardCardId);
+    if (unit.kind !== "unit" && action.discardCardId) {
+      unit.hand.splice(unit.hand.indexOf(action.discardCardId), 1);
+      unit.discard.push(action.discardCardId);
+    }
   }
 
   const loggedEffects: CombatLogEntry["effects"] = [];
@@ -242,7 +257,15 @@ function finishTurn(state: GameState, currentId: string) {
     state.activeIndex = nextIndex;
     const next = state.units[state.order[nextIndex]];
     if (!next || next.hp <= 0) continue;
-    if (next.id !== currentId) drawCard(next);
+    if (next.kind === "unit") {
+      if (next.deckCooldownRemaining > 0) next.deckCooldownRemaining -= 1;
+      if (next.deckCooldownRemaining <= 0 && next.deck.length === 0 && next.discard.length > 0) {
+        next.deck = shuffleCards(next.discard);
+        next.discard = [];
+      }
+    } else if (next.id !== currentId) {
+      drawCard(next);
+    }
     if (next.statuses.some((status) => status.id === "stun")) {
       state.log.push({
         turn: state.turn,
@@ -288,7 +311,7 @@ export function passTurn(state: GameState) {
 }
 
 export function drawCard(unit: Unit) {
-  if (unit.hand.length >= 4) return;
+  if (unit.kind === "unit" || unit.hand.length >= unit.handSize) return;
   if (unit.deck.length === 0 && unit.discard.length > 0) {
     unit.deck = shuffleCards(unit.discard);
     unit.discard = [];

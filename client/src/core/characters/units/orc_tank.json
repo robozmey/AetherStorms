@@ -1,0 +1,13 @@
+{
+  "id": "orc_tank",
+  "name": "Орк-танк",
+  "kind": "unit",
+  "class": "tank",
+  "maxHp": 25,
+  "startArmor": 2,
+  "base": ["melee_strike", "cover"],
+  "deck": ["steel_skin"],
+  "deckCooldown": 4,
+  "handSize": 0,
+  "tags": ["orc"]
+}

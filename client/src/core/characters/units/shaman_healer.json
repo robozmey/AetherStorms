@@ -1,0 +1,13 @@
+{
+  "id": "goblin_shaman",
+  "name": "Гоблин-шаман",
+  "kind": "unit",
+  "class": "healer",
+  "maxHp": 10,
+  "startArmor": 0,
+  "base": ["heal"],
+  "deck": ["mass_heal"],
+  "deckCooldown": 5,
+  "handSize": 0,
+  "tags": ["goblin"]
+}

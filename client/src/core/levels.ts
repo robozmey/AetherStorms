@@ -29,6 +29,7 @@ export const levels: LevelDefinition[] = [
     enemies: [
       { id: "enemy_brute", characterId: "raider", row: "vanguard" },
       { id: "shooter", characterId: "shooter", row: "rear" },
+      { id: "wolf_scavenger", characterId: "wolf_scavenger", row: "vanguard" },
     ],
   },
   {
@@ -43,6 +44,7 @@ export const levels: LevelDefinition[] = [
       { id: "tank_guard", characterId: "tank", row: "vanguard" },
       { id: "raider", characterId: "raider", row: "vanguard" },
       { id: "shooter", characterId: "shooter", row: "rear" },
+      { id: "goblin_warrior", characterId: "goblin_warrior", row: "vanguard" },
     ],
   },
   {
@@ -57,6 +59,7 @@ export const levels: LevelDefinition[] = [
       { id: "tank_guard", characterId: "tank", row: "vanguard" },
       { id: "megumin", characterId: "megumin", row: "rear" },
       { id: "isabelle", characterId: "isabelle", row: "rear" },
+      { id: "orc_tank", characterId: "orc_tank", row: "vanguard" },
     ],
   },
 ];

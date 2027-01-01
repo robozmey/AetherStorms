@@ -1,5 +1,5 @@
 import { getCard } from "@/core/cards";
-import { getAllCharacters, type Character } from "@/core/characters";
+import { getAllCharacters, getAllUnits, type Character } from "@/core/characters";
 import { useGameStore } from "@/store/useGameStore";
 import { useState } from "react";
 import { CardDetailModal } from "./CardDetailModal";
@@ -33,16 +33,24 @@ function CharacterCard({ character }: { character: Character }) {
             : <span>{character.name.slice(0, 1)}</span>}
         </div>
         <div>
-          <span className="gallery-character-class">{classNames[character.class]}</span>
+          <span className="gallery-character-class">
+            {character.kind === "unit" ? "Юнит · " : ""}
+            {classNames[character.class]}
+          </span>
           <h2>{character.name}</h2>
           <span className="gallery-health">♥ {character.maxHp} HP</span>
+          {character.kind === "unit" && character.deckCooldown > 0 && (
+            <span className="gallery-cooldown">Перезарядка: {character.deckCooldown} ход.</span>
+          )}
         </div>
       </header>
 
       <section className="gallery-deck" aria-label={`Колода ${character.name}`}>
         <h3>Колода <span>{character.deck.length}</span></h3>
         <div className="gallery-card-grid">
-          {deck.map(([cardId, count]) => {
+          {deck.length === 0 ? (
+            <p className="gallery-empty-deck">В колоде нет карт</p>
+          ) : deck.map(([cardId, count]) => {
             const card = getCard(cardId);
             return (
               <button
@@ -93,20 +101,45 @@ function CharacterCard({ character }: { character: Character }) {
 
 export function Gallery() {
   const showLevelSelect = useGameStore((store) => store.showLevelSelect);
+  const [activeTab, setActiveTab] = useState<"characters" | "units">("characters");
   const characters = getAllCharacters();
+  const units = getAllUnits();
+  const entries = activeTab === "characters" ? characters : units;
 
   return (
     <main className="gallery-screen">
       <header className="gallery-intro">
         <div>
           <span className="eyebrow">АРХИВ ОТРЯДА</span>
-          <h1>Галерея персонажей</h1>
-          <p>Посмотрите все доступные персонажи, их колоды и базовые действия.</p>
+          <h1>{activeTab === "characters" ? "Галерея персонажей" : "Галерея юнитов"}</h1>
+          <p>
+            {activeTab === "characters"
+              ? "Посмотрите все доступные персонажи, их колоды и базовые действия."
+              : "Посмотрите юнитов, их колоды, базовые действия и перезарядку."}
+          </p>
         </div>
         <button className="quiet-button" onClick={showLevelSelect}>К выбору уровня</button>
       </header>
+      <nav className="gallery-tabs" aria-label="Категория галереи">
+        <button
+          type="button"
+          className={activeTab === "characters" ? "active" : ""}
+          aria-pressed={activeTab === "characters"}
+          onClick={() => setActiveTab("characters")}
+        >
+          Персонажи <span>{characters.length}</span>
+        </button>
+        <button
+          type="button"
+          className={activeTab === "units" ? "active" : ""}
+          aria-pressed={activeTab === "units"}
+          onClick={() => setActiveTab("units")}
+        >
+          Юниты <span>{units.length}</span>
+        </button>
+      </nav>
       <div className="gallery-grid">
-        {characters.map((character) => (
+        {entries.map((character) => (
           <CharacterCard character={character} key={character.id} />
         ))}
       </div>

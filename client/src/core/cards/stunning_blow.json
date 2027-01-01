@@ -1,0 +1,11 @@
+{
+  "id": "stunning_blow",
+  "name": "Оглушающий удар",
+  "type": "skill",
+  "category": "control",
+  "condition": { "none": true },
+  "cost": { "type": "none" },
+  "effects": [
+    { "type": "damage", "amount": 4, "damageType": "melee", "target": "chosen1", "status": { "id": "stun", "duration": 1 } }
+  ]
+}

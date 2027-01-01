@@ -1,0 +1,13 @@
+{
+  "id": "goblin_archer",
+  "name": "Гоблин-лучник",
+  "kind": "unit",
+  "class": "shooter",
+  "maxHp": 8,
+  "startArmor": 0,
+  "base": ["ranged_shot"],
+  "deck": ["double_shot"],
+  "deckCooldown": 4,
+  "handSize": 0,
+  "tags": ["goblin"]
+}

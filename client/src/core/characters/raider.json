@@ -4,6 +4,7 @@
   "class": "rogue",
   "maxHp": 20,
   "art": "art/characters/raider.jpeg",
+  "handSize": 4,
   "deck": ["ram", "stunning_strike", "finisher", "angry_strike", "piercing_shot", "dummy", "ram", "double_shot", "cleave", "ram", "dummy", "vitality"],
   "base": ["melee_strike", "ranged_shot", "dash"]
 }

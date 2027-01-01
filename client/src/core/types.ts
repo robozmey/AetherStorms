@@ -1,7 +1,7 @@
 export type UnitId = string;
 export type CardId = string;
 export type Side = "team" | "enemy";
-export type UnitKind = "player" | "companion" | "enemy";
+export type UnitKind = "player" | "companion" | "enemy" | "unit";
 export type UnitClass = "tank" | "warrior" | "healer" | "shooter" | "rogue" | "support" | "mage";
 export type Row = "vanguard" | "rear";
 
@@ -27,6 +27,10 @@ export interface Unit {
   exile: CardId[];
   base: CardId[];
   statuses: Status[];
+  handSize: number;
+  deckCooldown: number;
+  deckCooldownRemaining: number;
+  tags: string[];
 }
 
 export interface GameState {
@@ -70,7 +74,7 @@ export type Action =
   | { kind: "skill"; cardId: CardId; targets: TargetSelection[] }
   | {
       kind: "base";
-      discardCardId: CardId;
+      discardCardId?: CardId;
       baseCardId: CardId;
       targets: TargetSelection[];
     };
