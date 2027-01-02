@@ -62,9 +62,11 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .unit-card.enemy { background: linear-gradient(145deg,#302629,#211f22); border-color: #563a3f; }
 .unit-card.enemy.valid-target { border-color: #ef777e; box-shadow: inset 0 0 0 1px #ef777e33,0 0 18px #e8684414; }
 .battle-lane.team .unit-card.active-unit { border-color: #fff; background: #2d2d32; box-shadow: 0 0 0 2px #ffffff55,0 0 24px #ffffff30; }
-.battle-lane.team .unit-card.sprite-unit.active-unit { filter: drop-shadow(0 0 6px #ffffffd0); animation: none; }
+.battle-lane.team .unit-card.sprite-unit.active-unit { background: transparent; box-shadow: none; filter: none; }
+.battle-lane.team .unit-card.sprite-unit.active-unit .sprite-art-placeholder,
+.battle-lane.team .unit-card.sprite-unit.active-unit .sprite-fallback-art { filter: drop-shadow(0 0 6px #ffffffd0); }
 .battle-lane.team .unit-art,.battle-lane.team .sprite-fallback-art { color: #fff; }
-.battle-lane.team .health-track span,.battle-lane.team .sprite-health-fill { background: #fff; }
+.battle-lane.team .health-track .health-fill,.battle-lane.team .sprite-health-fill { background: #9b9ba3; }
 .unit-card.stunned-unit { border-color: #85858d; }
 .unit-status,.sprite-status-icon { color: #c5c5cc; }
 .you-marker { background: #fff; color: #202024; }
@@ -73,16 +75,16 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .sprite-fallback-art { color: #ed4b55; }
 .enemy .sprite-fallback-art { color: #ef777e; }
 .sprite-health-track { background: #48484f; }
-.sprite-health-fill,.health-track span { background: var(--green); }
-.enemy .sprite-health-fill,.enemy .health-track span { background: var(--red); }
+.sprite-health-fill,.health-track .health-fill { background: var(--green); }
+.enemy .sprite-health-fill,.enemy .health-track .health-fill { background: var(--red); }
 .log-count { border-color: #48484f; }
 .log-entry { border-bottom-color: #36363c; }
 .log-entry.latest { background: #ed4b5509; }
-.game-card.selected-for-play,.game-card.selected-for-base { outline-color: #ed4b55a8; box-shadow: 0 0 0 3px #ed4b5528,0 12px 30px #0009; }
+.game-card.selected-for-play,.game-card.selected-for-base { border-color: #fff; outline-color: #ffffffa8; box-shadow: 0 0 0 3px #ffffff28,0 12px 30px #0009; }
 .empty-discard-slot { border-color: #686870; background: #20202455; color: #a0a0a8; }
 .game-card.category-defense { --card-accent: #b9b9c0; border-color: #55555d; background: linear-gradient(160deg,#c3c3c9,#77777f); color: #202024; }
 .game-card.category-heal { --card-accent: #1a7a3c; }
-.game-card.category-control { --card-accent: #a6a6af; }
+.game-card.category-control { --card-accent: #1e5aa8; }
 .game-card.category-utility { --card-accent: #85858d; }
 .deck-card-layer { border-color: #686870; background: repeating-linear-gradient(135deg,#34343b 0 8px,#222227 8px 16px); }
 .card-back { border-color: #686870; background: repeating-linear-gradient(135deg,#34343b 0 8px,#222227 8px 16px); }
@@ -107,3 +109,13 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .gallery-empty-deck { border-color: #53535a; }
 .card-detail-description { border-top-color: #414148; }
 .popover-header { border-bottom-color: var(--line); }
+.hand-section { --hand-card-width: calc(var(--game-card-width) * .9); }
+@media (max-width: 760px) {
+  .hand-section { --hand-card-width: var(--game-card-width); }
+}
+.popover-category-attack { color: #d3202a; }
+.popover-category-defense { color: #b9b9c0; }
+.popover-category-heal { color: #1a7a3c; }
+.popover-category-control { color: #1e5aa8; }
+.popover-category-utility,.popover-category-dummy { color: #85858d; }
+.popover-status.ok,.card-detail-status { color: #fff; }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { getCard } from "@/core/cards";
 import { getCharacter } from "@/core/characters";
 import { getLegalTargetsForSlot } from "@/core/interpreter";
@@ -104,44 +104,44 @@ export function Board() {
       aria-label="Поле боя"
       ref={battlefieldRef}
     >
-      {lanes.map((lane) => (
-        <div
-          className={`battle-lane ${lane.side} ${boardView === "sprites" ? "sprite-lane" : ""}`}
-          key={`${lane.side}-${lane.row}`}
-        >
-          <h2>{lane.label}</h2>
-          <div className="unit-grid">
-            {Object.values(state.units)
-              .filter((unit) => activeUnitIds.has(unit.id) && unit.side === lane.side && unit.row === lane.row)
-              .map((unit) => {
-                const character = getCharacter(unit.characterId);
-                const spriteHeight = (defaultSpriteHeight * character.spriteHeight) / 2;
-                const isTarget = legalTargets.includes(unit.id);
-                const isActive = unit.id === activeId;
-                const isPlayer = unit.kind === "player";
-                const isStunned = unit.statuses.some((status) => status.id === "stun");
-                const selectedTargetNumbers = pendingTargets.flatMap((selection) =>
-                  selection.unitId === unit.id
-                    ? [selection.slot === "chosen1" ? 1 : 2]
-                    : [],
-                );
-                const targetLabel = selectedTargetNumbers.length > 0
-                  ? `ЦЕЛЬ ${selectedTargetNumbers.join(", ")} ✓${isTarget ? " · ЕЩЁ" : ""}`
-                  : isTarget ? "ВЫБРАТЬ ЦЕЛЬ" : null;
-                const spriteAccessibilityLabel = boardView === "sprites"
-                  ? [
-                      unit.name,
-                      `${unit.hp} из ${unit.maxHp} здоровья`,
-                      `${unit.armor} брони`,
-                      ...unit.statuses.map((status) => statusIcons[status.id]?.label ?? status.id),
-                    ].join(", ")
-                  : undefined;
-                const wasAffected = lastAction?.effects.some((result) => result.targetId === unit.id) ?? false;
-                const tookDamage = lastAction?.effects.some(
-                  (result) => result.targetId === unit.id && result.type === "damage",
-                ) ?? false;
-                return (
-                  <button
+      {boardView === "sprites" && <div className="sprite-top-spacer" aria-hidden="true" />}
+      {lanes.map((lane, index) => (
+        <Fragment key={`${lane.side}-${lane.row}`}>
+          {boardView === "sprites" && index === 2 && (
+            <div className="sprite-team-spacer" aria-hidden="true" />
+          )}
+          <div className={`battle-lane ${lane.side} ${boardView === "sprites" ? "sprite-lane" : ""}`}>
+            <h2>{lane.label}</h2>
+            <div className="unit-grid">
+              {Object.values(state.units)
+                .filter((unit) => activeUnitIds.has(unit.id) && unit.side === lane.side && unit.row === lane.row)
+                .map((unit) => {
+                  const character = getCharacter(unit.characterId);
+                  const spriteHeight = (defaultSpriteHeight * character.spriteHeight) / 2;
+                  const isTarget = legalTargets.includes(unit.id);
+                  const isActive = unit.id === activeId;
+                  const isPlayer = unit.kind === "player";
+                  const isStunned = unit.statuses.some((status) => status.id === "stun");
+                  const selectedTargetNumbers = pendingTargets.flatMap((selection) =>
+                    selection.unitId === unit.id
+                      ? [selection.slot === "chosen1" ? 1 : 2]
+                      : [],
+                  );
+                  const targetLabel = selectedTargetNumbers.length > 0
+                    ? `ЦЕЛЬ ${selectedTargetNumbers.join(", ")} ✓${isTarget ? " · ЕЩЁ" : ""}`
+                    : isTarget ? "ВЫБРАТЬ ЦЕЛЬ" : null;
+                  const healthPercent = Math.min(100, Math.max(0, (unit.hp / unit.maxHp) * 100));
+                  const armorPercent = Math.min(100, Math.max(0, (unit.armor / unit.maxHp) * 100));
+                  const spriteAccessibilityLabel = boardView === "sprites"
+                    ? [
+                        unit.name,
+                        `${unit.hp} из ${unit.maxHp} здоровья`,
+                        `${unit.armor} брони`,
+                        ...unit.statuses.map((status) => statusIcons[status.id]?.label ?? status.id),
+                      ].join(", ")
+                    : undefined;
+                  return (
+                    <button
                     aria-current={isActive ? "true" : undefined}
                     aria-label={spriteAccessibilityLabel}
                     data-unit-id={unit.id}
@@ -152,8 +152,6 @@ export function Board() {
                       boardView === "sprites" ? "sprite-unit" : "",
                       isActive ? "active-unit" : "",
                       isStunned ? "stunned-unit" : "",
-                      wasAffected ? "impact-target" : "",
-                      tookDamage ? "damage-shake" : "",
                       selectedTargetNumbers.length > 0 ? "selected-target" : "",
                       unit.hp <= 0 ? "defeated" : "",
                       isTarget ? "valid-target" : "",
@@ -179,30 +177,38 @@ export function Board() {
                             >
                               {classSymbols[unit.class]}
                             </span>}
-                        <span className="sprite-status-icons" aria-label="Статус-эффекты">
-                          {unit.statuses.map((status) => {
-                            const statusIcon = statusIcons[status.id] ?? { icon: "•", label: status.id };
-                            const duration = typeof status.duration === "number"
-                              ? `, ${status.duration} ход.`
-                              : "";
-                            return (
-                              <span
-                                aria-label={`${statusIcon.label}${duration}`}
-                                className="sprite-status-icon"
-                                key={status.id}
-                                title={`${statusIcon.label}${duration}`}
-                              >
-                                {statusIcon.icon}
-                              </span>
-                            );
-                          })}
-                        </span>
-                        <span className="sprite-health-track" aria-label={`Здоровье: ${unit.hp} из ${unit.maxHp}`}>
-                          <span
-                            className="sprite-health-fill"
-                            style={{ width: `${Math.max(0, (unit.hp / unit.maxHp) * 100)}%` }}
-                          />
-                          <span className="sprite-health-value">{unit.hp}/{unit.maxHp}</span>
+                        <span className="sprite-health-row">
+                          <span className="sprite-status-icons" aria-label="Статус-эффекты">
+                            {unit.statuses.map((status) => {
+                              const statusIcon = statusIcons[status.id] ?? { icon: "•", label: status.id };
+                              const duration = typeof status.duration === "number"
+                                ? `, ${status.duration} ход.`
+                                : "";
+                              return (
+                                <span
+                                  aria-label={`${statusIcon.label}${duration}`}
+                                  className="sprite-status-icon"
+                                  key={status.id}
+                                  title={`${statusIcon.label}${duration}`}
+                                >
+                                  {statusIcon.icon}
+                                </span>
+                              );
+                            })}
+                          </span>
+                          <span className="sprite-health-track" aria-label={`Здоровье: ${unit.hp} из ${unit.maxHp}`}>
+                            <span
+                              className="sprite-health-fill"
+                              style={{ width: `${healthPercent}%` }}
+                            />
+                            <span className="sprite-health-value">{unit.hp}/{unit.maxHp}</span>
+                          </span>
+                          {unit.armor > 0 && (
+                            <span className="sprite-armor-track" aria-label={`Броня: ${unit.armor} из ${unit.maxHp}`}>
+                              <span className="armor-fill" style={{ width: `${armorPercent}%` }} />
+                              <span className="sprite-armor-value">{unit.armor}/{unit.maxHp}</span>
+                            </span>
+                          )}
                         </span>
                       </>
                     ) : (
@@ -220,8 +226,15 @@ export function Board() {
                           {classNames[unit.class]}
                           {isStunned && <span className="unit-status"> · ОГЛУШЁН</span>}
                         </span>
-                        <span className="health-track">
-                          <span style={{ width: `${Math.max(0, (unit.hp / unit.maxHp) * 100)}%` }} />
+                        <span className="unit-vitals">
+                          <span className="health-track">
+                            <span className="health-fill" style={{ width: `${healthPercent}%` }} />
+                          </span>
+                          {unit.armor > 0 && (
+                            <span className="armor-track" aria-label={`Броня: ${unit.armor}`}>
+                              <span className="armor-fill" style={{ width: `${armorPercent}%` }} />
+                            </span>
+                          )}
                         </span>
                         <span className="unit-stats">
                           <span>♥ {unit.hp}/{unit.maxHp}</span>
@@ -233,8 +246,9 @@ export function Board() {
                   </button>
                 );
               })}
+            </div>
           </div>
-        </div>
+        </Fragment>
       ))}
       {attackBeams && (
         <svg

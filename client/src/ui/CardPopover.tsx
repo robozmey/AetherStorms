@@ -1,6 +1,15 @@
 import { createPortal } from "react-dom";
 import { getCard } from "../core/cards";
-import type { CardEffect } from "../core/cards";
+import type { CardCategory, CardEffect } from "../core/cards";
+
+const categoryLabels: Record<CardCategory, string> = {
+    attack: "Атака",
+    defense: "Защита",
+    heal: "Лечение",
+    control: "Контроль",
+    utility: "Утилита",
+    dummy: "Пустышка",
+};
 
 function describeCardEffect(effect: CardEffect) {
     if (effect.type === "damage") {
@@ -43,7 +52,9 @@ export function CardPopover({ cardId, playable, reason, mobile = false }: Props)
         <div className={`card-popover ${mobile ? "card-popover-mobile" : ""}`}>
         <div className="popover-header">
             <span className="popover-name">{card.name}</span>
-            <span className="popover-type">{card.type === "skill" ? "навык" : "база"}</span>
+            <span className={`popover-type popover-category-${card.category}`}>
+                {categoryLabels[card.category]}
+            </span>
         </div>
 
         <div className="popover-section">

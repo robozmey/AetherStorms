@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { getCard } from "@/core/cards";
 import { canPlayCard, getLegalTargetsForSlot, getTargetSlots } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
@@ -16,6 +17,7 @@ interface CardPress {
   startY: number;
   timer: number;
   held: boolean;
+  moved: boolean;
 }
 
 interface HandPileProps {
@@ -44,7 +46,7 @@ function HandPile({ label, count, kind, topCardId }: HandPileProps) {
         <CardFace
           key={`${topCardId}-${count}`}
           cardId={topCardId}
-          className="hand-pile-card discard-enter"
+          className="hand-pile-card"
         >
           {null}
         </CardFace>
@@ -84,6 +86,7 @@ export function Hand() {
   const startSkill = useGameStore((store) => store.startSkill);
   const openBasePanel = useGameStore((store) => store.openBasePanel);
   const message = useGameStore((store) => store.message);
+  const clearMessage = useGameStore((store) => store.clearMessage);
   const [hoveredCard, setHoveredCard] = useState<{ unitId: string; index: number } | null>(null);
   const [gesturePreview, setGesturePreview] = useState<{ index: number; direction: "up" | "down" } | null>(null);
   const [gestureOffset, setGestureOffset] = useState<{ index: number; y: number } | null>(null);
@@ -126,6 +129,7 @@ export function Hand() {
       startY: event.clientY,
       timer: 0,
       held: false,
+      moved: false,
     };
     press.timer = window.setTimeout(() => {
       if (activePress.current !== press) return;
@@ -142,9 +146,12 @@ export function Hand() {
     if (controlMode === "gestures") event.preventDefault();
     const deltaX = event.clientX - press.startX;
     const deltaY = event.clientY - press.startY;
-    if (Math.hypot(deltaX, deltaY) > 10 && !press.held) {
-      window.clearTimeout(press.timer);
-      setHoveredCard(null);
+    if (Math.hypot(deltaX, deltaY) > 10) {
+      press.moved = true;
+      if (!press.held) {
+        window.clearTimeout(press.timer);
+        setHoveredCard(null);
+      }
     }
     if (controlMode === "gestures" && Math.abs(deltaY) > 14 && Math.abs(deltaY) > Math.abs(deltaX)) {
       setGesturePreview({ index: press.index, direction: deltaY < 0 ? "up" : "down" });
@@ -166,7 +173,7 @@ export function Hand() {
       && canAct
       && Math.abs(deltaY) >= 48
       && Math.abs(deltaY) > Math.abs(deltaX) * 1.2;
-    if (press.held || isSwipe) {
+    if (press.held || isSwipe || press.moved) {
       suppressClick.current = true;
       window.setTimeout(() => { suppressClick.current = false; }, 0);
     }
@@ -220,7 +227,13 @@ export function Hand() {
             : "Ваши карты остаются видны, но ходом сейчас управляет другой боец."}
         </p>
       </div>
-      {message && <div className="game-message" role="status">{message}</div>}
+      {message && typeof document !== "undefined" && createPortal(
+        <div className="game-message" role="status">
+          <span>{message}</span>
+          <button className="notice-close" aria-label="Закрыть сообщение" onClick={clearMessage}>×</button>
+        </div>,
+        document.body,
+      )}
       <div className="hand-row">
         <HandPile label="Сброс" count={player.discard.length} kind="discard" topCardId={player.discard.at(-1)} />
         <div className="hand-cards">
@@ -241,7 +254,6 @@ export function Hand() {
               <CardFace
                 className={[
                   "hand-card",
-                  "card-draw",
                   gesturePreview?.index === index ? `swiping-${gesturePreview.direction}` : "",
                   selectedForPlay ? "selected-for-play" : "",
                   selectedForBase ? "selected-for-base" : "",

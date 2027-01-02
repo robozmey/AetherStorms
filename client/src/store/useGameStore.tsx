@@ -51,6 +51,7 @@ interface GameStore {
   pendingTargets: TargetSelection[];
   basePanelDiscard: CardId | null;
   message: string;
+  clearMessage: () => void;
   startSkill: (cardId: CardId) => void;
   openBasePanel: (discardCardId: CardId) => void;
   chooseBase: (baseCardId: CardId) => void;
@@ -168,6 +169,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   pendingTargets: [],
   basePanelDiscard: null,
   message: "",
+  clearMessage: () => set({ message: "" }),
 
   startSkill: (cardId) => prepareTargets(set, get, { kind: "skill", cardId }),
 

@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { getCard } from "@/core/cards";
 import { getTargetSlots } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
@@ -7,7 +8,7 @@ export function TargetPicker() {
   const selectingTargetFor = useGameStore((store) => store.selectingTargetFor);
   const pendingTargets = useGameStore((store) => store.pendingTargets);
   const cancel = useGameStore((store) => store.cancelSelection);
-  if (!pendingPlay || selectingTargetFor === null) return null;
+  if (!pendingPlay || selectingTargetFor === null || typeof document === "undefined") return null;
 
   const card = getCard(pendingPlay.cardId);
   const effect = card.effects.find((candidate) => candidate.target === selectingTargetFor);
@@ -22,7 +23,7 @@ export function TargetPicker() {
           ? "сменить линию или поменяться местами со спутником"
           : "восстановить здоровье";
   const targetCount = getTargetSlots(card.effects).length;
-  return (
+  return createPortal(
     <div className="target-banner" role="status">
       <span className="target-icon">◎</span>
       <span>
@@ -31,7 +32,8 @@ export function TargetPicker() {
           {targetCount > 1 ? ` · цель ${pendingTargets.length + 1} из ${targetCount}` : ""}
         </small>
       </span>
-      <button className="quiet-button" onClick={cancel}>Отмена</button>
-    </div>
+      <button className="notice-close" aria-label="Закрыть выбор цели" onClick={cancel}>×</button>
+    </div>,
+    document.body,
   );
 }
