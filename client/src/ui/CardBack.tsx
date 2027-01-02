@@ -17,7 +17,7 @@ export function CardBack({ className = "", children, style, ariaLabel }: Props) 
       style={style}
     >
       <span className="card-back-pattern" aria-hidden="true">
-        <img className="card-back-symbol" src="/Aetherlogo.svg" alt="" draggable={false} />
+        <img className="card-back-symbol" src={`${import.meta.env.BASE_URL}Aetherlogo.svg`} alt="" draggable={false} />
       </span>
       {children}
     </div>
