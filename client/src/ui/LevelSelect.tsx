@@ -5,6 +5,11 @@ import { useGameStore } from "@/store/useGameStore";
 export function LevelSelect() {
   const startLevel = useGameStore((store) => store.startLevel);
   const showGallery = useGameStore((store) => store.showGallery);
+  const difficultyClass = {
+    "Лёгкий": "easy",
+    "Средний": "medium",
+    "Сложный": "hard",
+  } as const;
 
   return (
     <main className="level-select">
@@ -26,7 +31,7 @@ export function LevelSelect() {
           >
             <span className="level-card-top">
               <span>ЗАДАНИЕ {String(level.number).padStart(2, "0")} · {level.region.toUpperCase()}</span>
-              <span className={`level-difficulty difficulty-${level.number}`}>{level.difficulty}</span>
+              <span className={`level-difficulty difficulty-${difficultyClass[level.difficulty]}`}>{level.difficulty}</span>
             </span>
             <span className="level-card-title">{level.name}</span>
             <span className="level-card-description">{level.description}</span>

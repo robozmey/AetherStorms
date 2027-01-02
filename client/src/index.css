@@ -1,17 +1,18 @@
 :root {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #e7e9e4;
-  background: #101311;
+  background: #101012;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --page: #101311;
-  --surface: #181d1a;
-  --surface-raised: #202722;
-  --line: #313a34;
-  --muted: #9da69e;
-  --green: #b7ee76;
-  --red: #ef817c;
+  color-scheme: dark;
+  --page: #101012;
+  --surface: #19191d;
+  --surface-raised: #232328;
+  --line: #37373e;
+  --muted: #a0a0a8;
+  --green: #ed4b55;
+  --red: #c83d47;
   --game-card-width: clamp(118px, 8vw, 156px);
 }
 
@@ -34,3 +35,75 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 @media (max-width: 760px) and (max-height: 650px) {
   :root { --game-card-width: clamp(60px, 9vw, 68px); }
 }
+
+.app { background: radial-gradient(ellipse at 50% 20%, #28282d 0, var(--page) 55%); }
+.header { border-bottom-color: #36363c; background: #121214e8; }
+.brand-mark { border-color: #a63841; }
+.turn-dot { box-shadow: 0 0 12px #ed4b5580; }
+.turn-status.team { color: #fff; }
+.turn-status.team .turn-dot { background: #fff; box-shadow: 0 0 12px #ffffff80; }
+.objective { background: #ed4b550b; }
+.objective strong,.target-banner strong,.level-objective strong { color: #e5e5e8; }
+.battlefield,.combat-log { border-color: #38383e; background: linear-gradient(135deg,#202024,#18181b); }
+.battle-lane + .battle-lane { border-top-color: #38383e; }
+.battle-lane.enemy { background: linear-gradient(90deg,#c83d4710,transparent 58%); }
+.battle-lane.team { background: linear-gradient(90deg,#ed4b5508,transparent 58%); }
+.battle-lane.team:nth-of-type(3) { border-top-color: #55555d; }
+.battle-lane h2,.unit-role,.unit-class { color: #b8b8bf; }
+.unit-card { border-color: #414148; background: #25252a; }
+.unit-art { border-color: #55555c; background: linear-gradient(145deg,#404046,#252529); color: #ed4b55; }
+.enemy .unit-art { border-color: #714047; background: linear-gradient(145deg,#493236,#282326); color: #ef777e; }
+.unit-card.active-unit { border-color: var(--green); background: #392428; box-shadow: 0 0 0 2px #ed4b5540,0 0 24px #ed4b5528; }
+.unit-card.enemy.active-unit { border-color: var(--red); background: #382326; box-shadow: 0 0 0 2px #c83d4740,0 0 24px #c83d4728; }
+.unit-card.player-unit { outline-color: #ed4b5566; }
+.unit-card.selected-target,.unit-card.valid-target,.unit-card.valid-target.selected-target,.unit-card.enemy.valid-target.selected-target { border-color: #ed4b55; box-shadow: inset 0 0 0 1px #ed4b5544,0 0 16px #ed4b5520; }
+.unit-card.valid-target { box-shadow: inset 0 0 0 1px #ed4b5533,0 0 18px #ed4b5510; }
+.unit-card.valid-target:hover { background: #382428; }
+.unit-card.enemy { background: linear-gradient(145deg,#302629,#211f22); border-color: #563a3f; }
+.unit-card.enemy.valid-target { border-color: #ef777e; box-shadow: inset 0 0 0 1px #ef777e33,0 0 18px #e8684414; }
+.battle-lane.team .unit-card.active-unit { border-color: #fff; background: #2d2d32; box-shadow: 0 0 0 2px #ffffff55,0 0 24px #ffffff30; }
+.battle-lane.team .unit-card.sprite-unit.active-unit { filter: drop-shadow(0 0 6px #ffffffd0); animation: none; }
+.battle-lane.team .unit-art,.battle-lane.team .sprite-fallback-art { color: #fff; }
+.battle-lane.team .health-track span,.battle-lane.team .sprite-health-fill { background: #fff; }
+.unit-card.stunned-unit { border-color: #85858d; }
+.unit-status,.sprite-status-icon { color: #c5c5cc; }
+.you-marker { background: #fff; color: #202024; }
+.sprite-art-placeholder,.sprite-fallback-art { background: linear-gradient(180deg,#40404644,#25252912); }
+.enemy .sprite-art-placeholder { background: linear-gradient(180deg,#49323655,#28232612); }
+.sprite-fallback-art { color: #ed4b55; }
+.enemy .sprite-fallback-art { color: #ef777e; }
+.sprite-health-track { background: #48484f; }
+.sprite-health-fill,.health-track span { background: var(--green); }
+.enemy .sprite-health-fill,.enemy .health-track span { background: var(--red); }
+.log-count { border-color: #48484f; }
+.log-entry { border-bottom-color: #36363c; }
+.log-entry.latest { background: #ed4b5509; }
+.game-card.selected-for-play,.game-card.selected-for-base { outline-color: #ed4b55a8; box-shadow: 0 0 0 3px #ed4b5528,0 12px 30px #0009; }
+.empty-discard-slot { border-color: #686870; background: #20202455; color: #a0a0a8; }
+.game-card.category-defense { --card-accent: #b9b9c0; border-color: #55555d; background: linear-gradient(160deg,#c3c3c9,#77777f); color: #202024; }
+.game-card.category-heal { --card-accent: #1a7a3c; }
+.game-card.category-control { --card-accent: #a6a6af; }
+.game-card.category-utility { --card-accent: #85858d; }
+.deck-card-layer { border-color: #686870; background: repeating-linear-gradient(135deg,#34343b 0 8px,#222227 8px 16px); }
+.card-back { border-color: #686870; background: repeating-linear-gradient(135deg,#34343b 0 8px,#222227 8px 16px); }
+.card-back-pattern { border-color: #777780; background: repeating-linear-gradient(45deg,#484850 0 9px,#303037 9px 18px); }
+.target-banner { border-color: #854047; background: #ed4b5510; }
+.target-icon,.target-banner strong,.target-banner small { color: #e3e3e7; }
+.choice-panel,.result-panel,.card-detail-modal { border-color: #44444b; background: #1d1d21; }
+.primary-button { color: #fff; }
+.level-card,.gallery-character { border-color: #414148; background: linear-gradient(145deg,#28282e,#1a1a1e); }
+.level-card:hover { border-color: #bc414b; }
+.level-difficulty.difficulty-easy { border-color: #85858d; color: #fff; }
+.level-difficulty.difficulty-medium { border-color: #9b8150; color: #e6ca73; }
+.level-difficulty.difficulty-hard { border-color: #9b514d; color: #ef817c; }
+.level-objective { background: #ed4b550b; }
+.card-popover,.gesture-hints { border-color: #4a4a51; background: #1c1c20; }
+.sprite-height-setting,.control-mode-option { border-color: #424249; background: #1a1a1e; }
+.control-mode-option.selected { border-color: #a63841; background: #ed4b550b; }
+.gallery-tabs { border-bottom-color: #38383e; }
+.gallery-tabs button { border-color: #424249; background: #1c1c20; color: #b7b7be; }
+.gallery-tabs button.active { border-color: #a63841; background: #ed4b5510; }
+.gallery-character-art { border-color: #55555c; background: #2a2a30; }
+.gallery-empty-deck { border-color: #53535a; }
+.card-detail-description { border-top-color: #414148; }
+.popover-header { border-bottom-color: var(--line); }

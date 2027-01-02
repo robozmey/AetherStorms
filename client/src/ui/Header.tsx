@@ -21,7 +21,7 @@ export function Header() {
       </a>
       {screen === "battle" && (
         <>
-          <div className="turn-status">
+          <div className={`turn-status ${active.side}`}>
             <span className={`turn-dot ${active.side}`} />
             <span>{phase === "result" ? "БОЙ ЗАВЕРШЁН" : active.kind === "player" ? "ВАШ ХОД" : `ХОД: ${active.name.toUpperCase()}`}</span>
             <span className="round-number">РАУНД {turn}</span>

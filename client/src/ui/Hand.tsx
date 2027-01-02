@@ -5,6 +5,7 @@ import { useGameStore } from "@/store/useGameStore";
 import type { CardId } from "@/core/types";
 import { CardPopover } from "./CardPopover";
 import { CardDetailModal } from "./CardDetailModal";
+import { CardBack } from "./CardBack";
 import { CardFace } from "./CardFace";
 
 interface CardPress {
@@ -35,10 +36,9 @@ function HandPile({ label, count, kind, topCardId }: HandPileProps) {
             const layer = visibleBacks - index;
             return <i className={`deck-card-layer deck-card-layer-${layer}`} key={layer} />;
           })}
-          <div className="deck-card-front">
-            <div className="deck-pile-pattern"><span>AS</span></div>
+          <CardBack className="deck-card-front">
             <span className="deck-count-indicator">{count}</span>
-          </div>
+          </CardBack>
         </div>
       ) : kind === "discard" && topCardId ? (
         <CardFace

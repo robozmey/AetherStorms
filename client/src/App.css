@@ -147,16 +147,17 @@ h1,h2,p { margin: 0; }
 .game-card.category-control { --card-accent: #1E5AA8; }
 .game-card.category-utility { --card-accent: #2B2B2B; border-color: #555; background: linear-gradient(160deg,#3b3b3b,#202020 68%); }
 .deck-pile-card { position: relative; overflow: visible; }
-.deck-card-layer,.deck-card-front { position: absolute; inset: 0; border: 2px solid #66745f; border-radius: 12px; }
+.deck-card-layer { position: absolute; inset: 0; border: 2px solid #66745f; border-radius: 12px; }
 .deck-card-layer { background: repeating-linear-gradient(135deg,#2c3a2f 0 8px,#202a22 8px 16px); box-shadow: 0 7px 18px #0005; }
 .deck-card-layer-1 { z-index: 4; transform: translate(3px,3px) rotate(1deg); }
 .deck-card-layer-2 { z-index: 3; transform: translate(6px,6px) rotate(-1.5deg); }
 .deck-card-layer-3 { z-index: 2; transform: translate(9px,9px) rotate(2deg); }
 .deck-card-layer-4 { z-index: 1; transform: translate(12px,12px) rotate(-2.5deg); }
-.deck-card-front { z-index: 5; display: flex; padding: 8px; border-color: #718271; background: repeating-linear-gradient(135deg,#2c3a2f 0 8px,#202a22 8px 16px); box-shadow: 0 8px 22px #0005; }
-.deck-pile-pattern { display: grid; min-width: 0; min-height: 0; flex: 1; place-items: center; overflow: hidden; border: 2px solid #718271; border-radius: 8px; background: repeating-linear-gradient(45deg,#344638 0 9px,#263329 9px 18px); color: #cad7c1; }
+.card-back { position: relative; display: flex; width: var(--game-card-width); aspect-ratio: 5 / 7; flex: 0 0 var(--game-card-width); overflow: hidden; padding: 8px; border: 2px solid #718271; border-radius: 12px; background: repeating-linear-gradient(135deg,#2c3a2f 0 8px,#202a22 8px 16px); box-shadow: 0 8px 22px #0005; }
+.card-back-pattern { display: grid; width: 100%; min-width: 0; min-height: 0; flex: 1; place-items: center; overflow: hidden; border: 2px solid #718271; border-radius: 8px; background: repeating-linear-gradient(45deg,#344638 0 9px,#263329 9px 18px); }
+.card-back-symbol { display: block; width: 78%; max-height: 78%; aspect-ratio: 1; padding: 3%; border-radius: 50%; background: #d0d0d4; box-shadow: 0 2px 6px #0008; object-fit: contain; }
+.deck-card-front { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; flex: none; padding: 8px; }
 .deck-count-indicator { position: absolute; z-index: 6; top: 12px; right: 12px; display: grid; min-width: 24px; height: 24px; place-items: center; padding: 0 5px; border: 1px solid #dfe8d0aa; border-radius: 13px; background: #111811f2; color: #fff; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; box-shadow: 0 1px 5px #000a; }
-.deck-pile-pattern span { display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid #aebda955; border-radius: 50%; font: 800 20px "Manrope",sans-serif; }
 .game-card.category-dummy { --card-accent: #858585; border-color: #707070; background: linear-gradient(160deg,#505050,#292929 68%); }
 .game-card.unplayable { filter: saturate(.62); opacity: .78; }
 .game-card-art { position: relative; display: block; height: 45%; min-height: 0; flex: 0 0 45%; margin: 0 0 2%; overflow: hidden; border: 1px solid color-mix(in srgb,var(--card-accent) 45%,transparent); border-radius: clamp(2px,.7vw,8px); background: radial-gradient(ellipse at 70% 20%,color-mix(in srgb,var(--card-accent) 23%,#242925),transparent 65%),linear-gradient(145deg,#252b26,#171c19); }
@@ -461,7 +462,6 @@ h1,h2,p { margin: 0; }
   .hand-card .card-play,.hand-card .card-discard { min-height: 0; padding: 2% 1%; font-size: clamp(6px,5cqi,10px); line-height: 1; }
   .hand-row > .hand-pile { display: none; }
   .deck-card-front { padding: 4px; }
-  .deck-pile-pattern span { width: 34px; height: 34px; font-size: 14px; }
   .deck-count-indicator { top: 5px; right: 5px; min-width: 20px; height: 20px; font-size: 10px; }
   .empty-discard-slot { border-radius: 8px; font-size: 8px; }
   .controls-gestures .hand-card { touch-action: none; }
