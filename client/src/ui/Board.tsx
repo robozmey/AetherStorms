@@ -43,10 +43,16 @@ interface AttackBeam {
   y2: number;
 }
 
-export function Board() {
+interface BoardProps {
+  combatLogOpen: boolean;
+  onToggleCombatLog: () => void;
+}
+
+export function Board({ combatLogOpen, onToggleCombatLog }: BoardProps) {
   const state = useGameStore((store) => store.state);
   const boardView = useGameStore((store) => store.boardView);
   const defaultSpriteHeight = useGameStore((store) => store.spriteHeight);
+  const enemySpriteScale = useGameStore((store) => store.enemySpriteScale);
   const selectingTargetFor = useGameStore((store) => store.selectingTargetFor);
   const pendingPlay = useGameStore((store) => store.pendingPlay);
   const pendingTargets = useGameStore((store) => store.pendingTargets);
@@ -104,6 +110,17 @@ export function Board() {
       aria-label="Поле боя"
       ref={battlefieldRef}
     >
+      <button
+        aria-controls={combatLogOpen ? "combat-log" : undefined}
+        aria-expanded={combatLogOpen}
+        aria-label={`Журнал боя: ${state.log.length} записей`}
+        className="combat-log-toggle"
+        onClick={onToggleCombatLog}
+        type="button"
+      >
+        <span aria-hidden="true">☷</span>
+        <span>{state.log.length}</span>
+      </button>
       {boardView === "sprites" && <div className="sprite-top-spacer" aria-hidden="true" />}
       {lanes.map((lane, index) => (
         <Fragment key={`${lane.side}-${lane.row}`}>
@@ -118,6 +135,9 @@ export function Board() {
                 .map((unit) => {
                   const character = getCharacter(unit.characterId);
                   const spriteHeight = (defaultSpriteHeight * character.spriteHeight) / 2;
+                  const spriteTransform = unit.side === "enemy"
+                    ? `scale(${enemySpriteScale})`
+                    : undefined;
                   const isTarget = legalTargets.includes(unit.id);
                   const isActive = unit.id === activeId;
                   const isPlayer = unit.kind === "player";
@@ -168,12 +188,21 @@ export function Board() {
                               src={character.art}
                               alt=""
                               aria-hidden="true"
-                              style={{ height: spriteHeight }}
+                              style={{
+                                height: spriteHeight,
+                                transform: spriteTransform,
+                                transformOrigin: "center bottom",
+                              }}
                             />
                           : <span
                               className="sprite-fallback-art"
                               aria-hidden="true"
-                              style={{ height: spriteHeight, width: spriteHeight / 2 }}
+                              style={{
+                                height: spriteHeight,
+                                width: spriteHeight / 2,
+                                transform: spriteTransform,
+                                transformOrigin: "center bottom",
+                              }}
                             >
                               {classSymbols[unit.class]}
                             </span>}

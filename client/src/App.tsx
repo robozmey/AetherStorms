@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { Board } from "@/ui/Board";
 import { Hand } from "@/ui/Hand";
@@ -10,6 +10,23 @@ import { CombatLog } from "@/ui/CombatLog";
 import { LevelSelect } from "@/ui/LevelSelect";
 import { Gallery } from "@/ui/Gallery";
 import { getLevel } from "@/core/levels";
+
+function CombatArea() {
+  const [combatLogOpen, setCombatLogOpen] = useState(false);
+
+  return (
+    <section className="combat-area">
+      <Board
+        combatLogOpen={combatLogOpen}
+        onToggleCombatLog={() => setCombatLogOpen(true)}
+      />
+      <CombatLog
+        isOpen={combatLogOpen}
+        onClose={() => setCombatLogOpen(false)}
+      />
+    </section>
+  );
+}
 
 export default function App() {
   const screen = useGameStore((store) => store.screen);
@@ -23,7 +40,7 @@ export default function App() {
   }, [screen, winner]);
 
   return (
-    <div className="app">
+    <div className={`app ${screen === "battle" && !winner ? "app-battle" : ""}`}>
       <Header />
       {screen === "level-select" ? (
         <LevelSelect />
@@ -39,7 +56,6 @@ export default function App() {
                 ЗАДАНИЕ {String(level.number).padStart(2, "0")} · {level.region.toUpperCase()}
               </span>
               <h1>{level.name}</h1>
-              <p>{level.description}</p>
             </div>
             <div className="objective">
               <span>ЦЕЛЬ · СТАДИЯ {state.stageIndex}/{level.stages.length}</span>
@@ -47,10 +63,7 @@ export default function App() {
             </div>
           </section>
           <TargetPicker />
-          <section className="combat-area">
-            <Board />
-            <CombatLog />
-          </section>
+          <CombatArea />
           <Hand />
         </main>
       )}

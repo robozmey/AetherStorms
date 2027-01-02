@@ -21,6 +21,9 @@ export type BoardView = "standard" | "sprites";
 export const SPRITE_HEIGHT_MIN = 60;
 export const SPRITE_HEIGHT_MAX = 240;
 export const DEFAULT_SPRITE_HEIGHT = 126;
+export const ENEMY_SPRITE_SCALE_MIN = 1;
+export const ENEMY_SPRITE_SCALE_MAX = 2;
+export const DEFAULT_ENEMY_SPRITE_SCALE = 1.3;
 
 const BOT_ACTION_DELAY_MS = 750;
 let botGeneration = 0;
@@ -33,18 +36,28 @@ const storedBoardView = typeof window === "undefined"
 const storedSpriteHeight = typeof window === "undefined"
   ? null
   : Number(window.localStorage.getItem("aether-storms-sprite-height"));
+const storedEnemySpriteScale = typeof window === "undefined"
+  ? null
+  : Number(window.localStorage.getItem("aether-storms-enemy-sprite-scale"));
 const initialSpriteHeight = storedSpriteHeight !== null
   && Number.isInteger(storedSpriteHeight)
   && storedSpriteHeight >= SPRITE_HEIGHT_MIN
   && storedSpriteHeight <= SPRITE_HEIGHT_MAX
   ? storedSpriteHeight
   : DEFAULT_SPRITE_HEIGHT;
+const initialEnemySpriteScale = storedEnemySpriteScale !== null
+  && Number.isFinite(storedEnemySpriteScale)
+  && storedEnemySpriteScale >= ENEMY_SPRITE_SCALE_MIN
+  && storedEnemySpriteScale <= ENEMY_SPRITE_SCALE_MAX
+  ? storedEnemySpriteScale
+  : DEFAULT_ENEMY_SPRITE_SCALE;
 
 interface GameStore {
   screen: "level-select" | "gallery" | "battle";
   controlMode: ControlMode;
   boardView: BoardView;
   spriteHeight: number;
+  enemySpriteScale: number;
   state: GameState;
   pendingPlay: PendingPlay | null;
   selectingTargetFor: TargetSlot | null;
@@ -65,6 +78,7 @@ interface GameStore {
   setControlMode: (mode: ControlMode) => void;
   setBoardView: (view: BoardView) => void;
   setSpriteHeight: (height: number) => void;
+  setEnemySpriteScale: (scale: number) => void;
 }
 
 function activeUnit(state: GameState) {
@@ -160,9 +174,10 @@ function prepareTargets(
 
 export const useGameStore = create<GameStore>((set, get) => ({
   screen: "level-select",
-  controlMode: storedControlMode === "gestures" ? "gestures" : "buttons",
-  boardView: storedBoardView === "sprites" ? "sprites" : "standard",
+  controlMode: storedControlMode === "buttons" ? "buttons" : "gestures",
+  boardView: storedBoardView === "standard" ? "standard" : "sprites",
   spriteHeight: initialSpriteHeight,
+  enemySpriteScale: initialEnemySpriteScale,
   state: createInitialGame(levels[0].id),
   pendingPlay: null,
   selectingTargetFor: null,
@@ -311,5 +326,19 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
     window.localStorage.setItem("aether-storms-sprite-height", String(height));
     set({ spriteHeight: height });
+  },
+
+  setEnemySpriteScale: (scale) => {
+    if (
+      !Number.isFinite(scale)
+      || scale < ENEMY_SPRITE_SCALE_MIN
+      || scale > ENEMY_SPRITE_SCALE_MAX
+    ) {
+      throw new RangeError(
+        `Enemy sprite scale must be between ${ENEMY_SPRITE_SCALE_MIN} and ${ENEMY_SPRITE_SCALE_MAX}`,
+      );
+    }
+    window.localStorage.setItem("aether-storms-enemy-sprite-scale", String(scale));
+    set({ enemySpriteScale: scale });
   },
 }));

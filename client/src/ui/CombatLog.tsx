@@ -55,18 +55,30 @@ function rowName(row: Unit["row"]) {
   return row === "vanguard" ? "авангард" : "тыл";
 }
 
-export function CombatLog() {
+interface CombatLogProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export function CombatLog({ isOpen, onClose }: CombatLogProps) {
   const log = useGameStore((store) => store.state.log);
   const units = useGameStore((store) => store.state.units);
 
   return (
-    <aside className="combat-log" aria-label="Журнал боя">
+    <aside
+      className={`combat-log combat-log-overlay ${isOpen ? "open" : ""}`}
+      id="combat-log"
+      aria-label="Журнал боя"
+    >
       <header className="log-header">
         <div>
           <span className="eyebrow">ХРОНИКА СРАЖЕНИЯ</span>
           <h2>Журнал боя</h2>
         </div>
-        <span className="log-count">{log.length}</span>
+        <div className="log-header-actions">
+          <span className="log-count">{log.length}</span>
+          <button className="log-close" aria-label="Закрыть журнал боя" onClick={onClose}>×</button>
+        </div>
       </header>
       {log.length === 0 ? (
         <p className="log-empty">Здесь появятся сыгранные карты и результаты действий.</p>

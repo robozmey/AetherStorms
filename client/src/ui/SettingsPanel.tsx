@@ -1,4 +1,7 @@
 import {
+  DEFAULT_ENEMY_SPRITE_SCALE,
+  ENEMY_SPRITE_SCALE_MAX,
+  ENEMY_SPRITE_SCALE_MIN,
   SPRITE_HEIGHT_MAX,
   SPRITE_HEIGHT_MIN,
   useGameStore,
@@ -15,6 +18,8 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
   const setBoardView = useGameStore((store) => store.setBoardView);
   const spriteHeight = useGameStore((store) => store.spriteHeight);
   const setSpriteHeight = useGameStore((store) => store.setSpriteHeight);
+  const enemySpriteScale = useGameStore((store) => store.enemySpriteScale);
+  const setEnemySpriteScale = useGameStore((store) => store.setEnemySpriteScale);
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
@@ -102,6 +107,19 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
               onChange={(event) => setSpriteHeight(Number(event.currentTarget.value))}
             />
             <small>Масштаб 2 у персонажа соответствует этой высоте; ширина сохраняет пропорции арта.</small>
+          </label>
+          <label className="sprite-height-setting">
+            <span>Размер врагов <strong>{enemySpriteScale.toFixed(1)}×</strong></span>
+            <input
+              type="range"
+              min={ENEMY_SPRITE_SCALE_MIN}
+              max={ENEMY_SPRITE_SCALE_MAX}
+              step="0.1"
+              value={enemySpriteScale}
+              aria-label="Размер врагов относительно героев"
+              onChange={(event) => setEnemySpriteScale(Number(event.currentTarget.value))}
+            />
+            <small>Множитель размера вражеских спрайтов относительно героев. По умолчанию {DEFAULT_ENEMY_SPRITE_SCALE.toFixed(1)}×.</small>
           </label>
         </div>
         <button className="quiet-button settings-done" onClick={onClose}>Готово</button>
