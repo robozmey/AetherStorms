@@ -16,7 +16,9 @@ export function Header() {
   return (
     <header className="header">
       <a className="brand" href="#" aria-label="Aether Storms">
-        <span className="brand-mark">A</span>
+        <span className="brand-mark">
+          <img src="/Aetherlogo-brand.svg" alt="" aria-hidden="true" draggable={false} />
+        </span>
         <span>AETHER <b>STORMS</b><small>Пошаговая тактика</small></span>
       </a>
       {screen === "battle" && (

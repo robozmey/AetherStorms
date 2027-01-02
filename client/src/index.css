@@ -38,7 +38,6 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 
 .app { background: radial-gradient(ellipse at 50% 20%, #28282d 0, var(--page) 55%); }
 .header { border-bottom-color: #36363c; background: #121214e8; }
-.brand-mark { border-color: #a63841; }
 .turn-dot { box-shadow: 0 0 12px #ed4b5580; }
 .turn-status.team { color: #fff; }
 .turn-status.team .turn-dot { background: #fff; box-shadow: 0 0 12px #ffffff80; }
