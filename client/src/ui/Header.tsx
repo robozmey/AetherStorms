@@ -15,12 +15,12 @@ export function Header() {
 
   return (
     <header className="header">
-      <a className="brand" href="#" aria-label="Aether Storms">
+      <button className="brand" type="button" onClick={showLevelSelect} aria-label="К выбору уровня">
         <span className="brand-mark">
           <img src={`${import.meta.env.BASE_URL}Aetherlogo-brand.svg`} alt="" aria-hidden="true" draggable={false} />
         </span>
         <span>AETHER <b>STORMS</b><small>Пошаговая тактика</small></span>
-      </a>
+      </button>
       {screen === "battle" && (
         <>
           <div className={`turn-status ${active.side}`}>
@@ -31,7 +31,7 @@ export function Header() {
         </>
       )}
       <div className="header-actions">
-        {screen === "level-select" && (
+        {screen !== "battle" && (
           <button className="quiet-button" onClick={showGallery}>Галерея</button>
         )}
         {screen === "battle" && (

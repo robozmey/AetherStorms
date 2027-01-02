@@ -1,6 +1,5 @@
 import { getAllCards, type Card } from "@/core/cards";
 import { getAllCharacters, getAllUnits, type Character } from "@/core/characters";
-import { useGameStore } from "@/store/useGameStore";
 import { useState } from "react";
 import { CardDetailModal } from "./CardDetailModal";
 import { CardFace } from "./CardFace";
@@ -129,7 +128,6 @@ function CardCatalog({ cards }: { cards: Card[] }) {
 }
 
 export function Gallery() {
-  const showLevelSelect = useGameStore((store) => store.showLevelSelect);
   const [activeTab, setActiveTab] = useState<"characters" | "units" | "cards">("characters");
   const characters = getAllCharacters();
   const units = getAllUnits();
@@ -155,7 +153,6 @@ export function Gallery() {
           <h1>{title}</h1>
           <p>{description}</p>
         </div>
-        <button className="quiet-button" onClick={showLevelSelect}>К выбору уровня</button>
       </header>
       <nav className="gallery-tabs" aria-label="Категория галереи">
         <button
