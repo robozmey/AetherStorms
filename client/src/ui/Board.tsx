@@ -3,6 +3,9 @@ import { getCard } from "@/core/cards";
 import { getCharacter } from "@/core/characters";
 import { getLegalTargetsForSlot } from "@/core/interpreter";
 import { useGameStore } from "@/store/useGameStore";
+import { UnitDetailModal } from "./UnitDetailModal";
+import { describeStatus, formatStatusDuration, getStatusInfo } from "./unitStatus";
+import type { Status } from "@/core/types";
 
 const lanes = [
   { side: "enemy", row: "rear", label: "Тыл врага" },
@@ -31,10 +34,6 @@ const classSymbols = {
   mage: "✧",
 };
 
-const statusIcons: Record<string, { icon: string; label: string }> = {
-  stun: { icon: "⚡", label: "Оглушение" },
-};
-
 interface AttackBeam {
   id: string;
   x1: number;
@@ -46,6 +45,16 @@ interface AttackBeam {
 interface BoardProps {
   combatLogOpen: boolean;
   onToggleCombatLog: () => void;
+}
+
+function UnitStatusIcon({ status, className }: { status: Status; className: string }) {
+  const statusInfo = getStatusInfo(status.id);
+  const description = describeStatus(status);
+  return (
+    <span aria-label={description} className={className} role="img" title={description}>
+      {statusInfo.icon}
+    </span>
+  );
 }
 
 export function Board({ combatLogOpen, onToggleCombatLog }: BoardProps) {
@@ -63,7 +72,9 @@ export function Board({ combatLogOpen, onToggleCombatLog }: BoardProps) {
   const lastAction = state.log.at(-1);
   const battlefieldRef = useRef<HTMLElement>(null);
   const [attackBeams, setAttackBeams] = useState<{ width: number; height: number; beams: AttackBeam[] } | null>(null);
+  const [detailUnitId, setDetailUnitId] = useState<string | null>(null);
   const card = pendingPlay ? getCard(pendingPlay.cardId) : null;
+  const detailUnit = detailUnitId ? state.units[detailUnitId] ?? null : null;
   const legalTargets = selectingTargetFor && card
     ? getLegalTargetsForSlot(state, active, card.effects, selectingTargetFor)
     : [];
@@ -157,14 +168,19 @@ export function Board({ combatLogOpen, onToggleCombatLog }: BoardProps) {
                         unit.name,
                         `${unit.hp} из ${unit.maxHp} здоровья`,
                         `${unit.armor} брони`,
-                        ...unit.statuses.map((status) => statusIcons[status.id]?.label ?? status.id),
+                        ...unit.statuses.map((status) => {
+                          const statusInfo = getStatusInfo(status.id);
+                          return `${statusInfo.name}, ${formatStatusDuration(status)}`;
+                        }),
                       ].join(", ")
                     : undefined;
                   return (
                     <button
                     aria-current={isActive ? "true" : undefined}
                     aria-label={spriteAccessibilityLabel}
+                    aria-haspopup="dialog"
                     data-unit-id={unit.id}
+                    title={unit.name}
                     className={[
                       "unit-card",
                       unit.side,
@@ -176,9 +192,14 @@ export function Board({ combatLogOpen, onToggleCombatLog }: BoardProps) {
                       unit.hp <= 0 ? "defeated" : "",
                       isTarget ? "valid-target" : "",
                     ].filter(Boolean).join(" ")}
-                    disabled={!isTarget}
                     key={unit.id}
-                    onClick={() => selectTarget(unit.id)}
+                    onClick={() => {
+                      if (selectingTargetFor) {
+                        if (isTarget) selectTarget(unit.id);
+                        return;
+                      }
+                      setDetailUnitId(unit.id);
+                    }}
                   >
                     {boardView === "sprites" ? (
                       <>
@@ -208,22 +229,13 @@ export function Board({ combatLogOpen, onToggleCombatLog }: BoardProps) {
                             </span>}
                         <span className="sprite-health-row">
                           <span className="sprite-status-icons" aria-label="Статус-эффекты">
-                            {unit.statuses.map((status) => {
-                              const statusIcon = statusIcons[status.id] ?? { icon: "•", label: status.id };
-                              const duration = typeof status.duration === "number"
-                                ? `, ${status.duration} ход.`
-                                : "";
-                              return (
-                                <span
-                                  aria-label={`${statusIcon.label}${duration}`}
-                                  className="sprite-status-icon"
-                                  key={status.id}
-                                  title={`${statusIcon.label}${duration}`}
-                                >
-                                  {statusIcon.icon}
-                                </span>
-                              );
-                            })}
+                            {unit.statuses.map((status, index) => (
+                              <UnitStatusIcon
+                                className="sprite-status-icon"
+                                key={`${status.id}-${index}`}
+                                status={status}
+                              />
+                            ))}
                           </span>
                           <span className="sprite-health-track" aria-label={`Здоровье: ${unit.hp} из ${unit.maxHp}`}>
                             <span
@@ -253,7 +265,17 @@ export function Board({ combatLogOpen, onToggleCombatLog }: BoardProps) {
                         <strong>{unit.name}{isPlayer && <span className="you-marker">ВЫ</span>}</strong>
                         <span className="unit-class">
                           {classNames[unit.class]}
-                          {isStunned && <span className="unit-status"> · ОГЛУШЁН</span>}
+                          {unit.statuses.length > 0 && (
+                            <span className="unit-statuses-inline" aria-label="Статус-эффекты">
+                              {unit.statuses.map((status, index) => (
+                                <UnitStatusIcon
+                                  className="sprite-status-icon"
+                                  key={`${status.id}-${index}`}
+                                  status={status}
+                                />
+                              ))}
+                            </span>
+                          )}
                         </span>
                         <span className="unit-vitals">
                           <span className="health-track">
@@ -298,6 +320,9 @@ export function Board({ combatLogOpen, onToggleCombatLog }: BoardProps) {
             />
           ))}
         </svg>
+      )}
+      {detailUnit && (
+        <UnitDetailModal unit={detailUnit} onClose={() => setDetailUnitId(null)} />
       )}
     </section>
   );
